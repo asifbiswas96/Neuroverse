@@ -29,7 +29,7 @@ android {
         applicationId = "com.neuroverse.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1000
+        versionCode = 1001
         versionName = "1.1"
 
         val localProperties = Properties()
