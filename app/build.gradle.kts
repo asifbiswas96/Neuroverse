@@ -20,17 +20,17 @@ val hasReleaseSigning = listOf(
 ).all { !it.isNullOrBlank() }
 
 android {
-    namespace = "com.ivor.openstream"
+    namespace = "com.neuroverse.app"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.ivor.openstream"
+        applicationId = "com.neuroverse.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "3.0"
+        versionCode = 1000
+        versionName = "1.1"
 
         val localProperties = Properties()
         val localPropertiesFile = rootProject.file("local.properties")
@@ -54,12 +54,22 @@ android {
         ) {
             throw GradleException("TMDB_API_KEY is missing; refusing to sign a release with the demo key")
         }
+        val traktApiKey = listOfNotNull(
+            localProperties.getProperty("TRAKT_API_KEY"),
+            providers.environmentVariable("TRAKT_API_KEY").orNull
+        )
+            .firstOrNull { it.isNotBlank() }
+            .orEmpty()
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+
         val vidkingApiBaseUrl = localProperties
             .getProperty("VIDKING_API_BASE_URL", "https://api.speedracelight.com")
             .replace("\\", "\\\\")
             .replace("\"", "\\\"")
 
         buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
+        buildConfigField("String", "TRAKT_API_KEY", "\"$traktApiKey\"")
         buildConfigField("String", "VIDKING_API_BASE_URL", "\"$vidkingApiBaseUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -101,14 +111,13 @@ android {
             )
         }
         debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
         }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -131,6 +140,12 @@ android {
             excludes += "META-INF/**/*.md"
             excludes += "META-INF/**/CHANGES"
         }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
     }
 }
 

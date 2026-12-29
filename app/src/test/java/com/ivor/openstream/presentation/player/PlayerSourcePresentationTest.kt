@@ -1,8 +1,8 @@
-package com.ivor.openstream.presentation.player
+package com.neuroverse.app.presentation.player
 
-import com.ivor.openstream.domain.model.StreamAudio
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.VideoServer
+import com.neuroverse.app.domain.model.StreamAudio
+import com.neuroverse.app.domain.model.StreamQuality
+import com.neuroverse.app.domain.model.VideoServer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

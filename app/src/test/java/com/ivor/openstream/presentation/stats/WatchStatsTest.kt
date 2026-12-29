@@ -1,6 +1,6 @@
-package com.ivor.openstream.presentation.stats
+package com.neuroverse.app.presentation.stats
 
-import com.ivor.openstream.domain.model.WatchProgress
+import com.neuroverse.app.domain.model.WatchProgress
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.settings
+package com.neuroverse.app.data.settings
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

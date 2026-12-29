@@ -1,6 +1,6 @@
-package com.ivor.openstream.data.streaming.anime
+package com.neuroverse.app.data.streaming.anime
 
-import com.ivor.openstream.domain.model.StreamQuality
+import com.neuroverse.app.domain.model.StreamQuality
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

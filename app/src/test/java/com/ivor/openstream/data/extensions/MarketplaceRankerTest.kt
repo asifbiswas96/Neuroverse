@@ -1,12 +1,12 @@
-package com.ivor.openstream.data.extensions
+package com.neuroverse.app.data.extensions
 
-import com.ivor.openstream.domain.model.ExtensionEngine
-import com.ivor.openstream.domain.model.ExtensionEngineType
-import com.ivor.openstream.domain.model.ExtensionManifest
-import com.ivor.openstream.domain.model.ExtensionStatus
-import com.ivor.openstream.domain.model.ExtensionUsage
-import com.ivor.openstream.domain.model.MarketplaceExtension
-import com.ivor.openstream.domain.model.MarketplaceSort
+import com.neuroverse.app.domain.model.ExtensionEngine
+import com.neuroverse.app.domain.model.ExtensionEngineType
+import com.neuroverse.app.domain.model.ExtensionManifest
+import com.neuroverse.app.domain.model.ExtensionStatus
+import com.neuroverse.app.domain.model.ExtensionUsage
+import com.neuroverse.app.domain.model.MarketplaceExtension
+import com.neuroverse.app.domain.model.MarketplaceSort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

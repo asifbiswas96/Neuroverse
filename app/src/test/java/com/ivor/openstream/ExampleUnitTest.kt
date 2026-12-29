@@ -1,4 +1,4 @@
-package com.ivor.openstream
+package com.neuroverse.app
 
 import org.junit.Test
 

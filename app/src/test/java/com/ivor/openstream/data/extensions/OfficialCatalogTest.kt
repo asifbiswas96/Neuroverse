@@ -1,7 +1,7 @@
-package com.ivor.openstream.data.extensions
+package com.neuroverse.app.data.extensions
 
-import com.ivor.openstream.domain.model.EXTENSION_API_VERSION
-import com.ivor.openstream.domain.model.ExtensionEngineType
+import com.neuroverse.app.domain.model.EXTENSION_API_VERSION
+import com.neuroverse.app.domain.model.ExtensionEngineType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

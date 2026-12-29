@@ -1,6 +1,6 @@
-package com.ivor.openstream.presentation.details
+package com.neuroverse.app.presentation.details
 
-import com.ivor.openstream.data.remote.model.EpisodeDto
+import com.neuroverse.app.data.remote.model.EpisodeDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

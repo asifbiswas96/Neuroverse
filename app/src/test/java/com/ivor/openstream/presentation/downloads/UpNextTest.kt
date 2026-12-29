@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.downloads
+package com.neuroverse.app.presentation.downloads
 
-import com.ivor.openstream.data.local.entity.DownloadEntity
-import com.ivor.openstream.domain.model.WatchProgress
+import com.neuroverse.app.data.local.entity.DownloadEntity
+import com.neuroverse.app.domain.model.WatchProgress
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

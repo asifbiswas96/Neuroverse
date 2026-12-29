@@ -1,4 +1,4 @@
-package com.ivor.openstream.ui.theme
+package com.neuroverse.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals

@@ -1,9 +1,9 @@
-package com.ivor.openstream.data.streaming
+package com.neuroverse.app.data.streaming
 
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.ServerResolution
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.VideoServer
+import com.neuroverse.app.domain.model.MediaIdentity
+import com.neuroverse.app.domain.model.ServerResolution
+import com.neuroverse.app.domain.model.StreamQuality
+import com.neuroverse.app.domain.model.VideoServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

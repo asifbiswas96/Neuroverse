@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cache
+package com.neuroverse.app.data.cache
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

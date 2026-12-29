@@ -1,6 +1,6 @@
-package com.ivor.openstream.data.streaming.providers
+package com.neuroverse.app.data.streaming.providers
 
-import com.ivor.openstream.domain.model.MediaIdentity
+import com.neuroverse.app.domain.model.MediaIdentity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

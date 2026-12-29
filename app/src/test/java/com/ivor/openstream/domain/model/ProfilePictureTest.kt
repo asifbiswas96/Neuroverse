@@ -1,4 +1,4 @@
-package com.ivor.openstream.domain.model
+package com.neuroverse.app.domain.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

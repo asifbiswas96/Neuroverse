@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.settings
+package com.neuroverse.app.presentation.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

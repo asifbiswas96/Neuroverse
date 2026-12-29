@@ -1,4 +1,4 @@
-package com.ivor.openstream.di
+package com.neuroverse.app.di
 
 import okhttp3.Interceptor
 

@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.extensions
+package com.neuroverse.app.data.extensions
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

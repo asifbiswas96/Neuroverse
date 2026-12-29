@@ -1,7 +1,7 @@
-package com.ivor.openstream.data.streaming
+package com.neuroverse.app.data.streaming
 
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.VideoServer
+import com.neuroverse.app.domain.model.StreamQuality
+import com.neuroverse.app.domain.model.VideoServer
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

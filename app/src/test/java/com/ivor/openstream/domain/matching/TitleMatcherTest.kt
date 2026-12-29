@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.matching
+package com.neuroverse.app.domain.matching
 
-import com.ivor.openstream.domain.matching.TitleMatcher.Candidate
-import com.ivor.openstream.domain.matching.TitleMatcher.RatedTitle
+import com.neuroverse.app.domain.matching.TitleMatcher.Candidate
+import com.neuroverse.app.domain.matching.TitleMatcher.RatedTitle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

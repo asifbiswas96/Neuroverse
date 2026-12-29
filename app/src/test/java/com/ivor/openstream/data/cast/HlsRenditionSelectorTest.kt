@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cast
+package com.neuroverse.app.data.cast
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

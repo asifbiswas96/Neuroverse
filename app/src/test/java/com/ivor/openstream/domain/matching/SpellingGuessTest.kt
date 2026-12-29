@@ -1,4 +1,4 @@
-package com.ivor.openstream.domain.matching
+package com.neuroverse.app.domain.matching
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

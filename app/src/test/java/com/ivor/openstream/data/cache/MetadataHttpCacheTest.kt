@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cache
+package com.neuroverse.app.data.cache
 
 import okhttp3.Cache
 import okhttp3.HttpUrl.Companion.toHttpUrl

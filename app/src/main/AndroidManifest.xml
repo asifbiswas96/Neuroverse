@@ -98,14 +98,14 @@
         <!-- Cast: receiver app, media notification and lock-screen controls while casting. -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="com.ivor.openstream.data.cast.CastOptionsProvider" />
+            android:value="com.neuroverse.app.data.cast.CastOptionsProvider" />
 
         <!-- Daily new-episode check (inexact alarm) and reboot re-arm. -->
         <receiver
             android:name=".data.notifications.EpisodeCheckReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.ivor.openstream.EPISODE_CHECK" />
+                <action android:name="com.neuroverse.app.EPISODE_CHECK" />
             </intent-filter>
         </receiver>
         <receiver
