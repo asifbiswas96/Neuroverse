@@ -1,22 +1,25 @@
 <div align="center">
 
-<img src="docs/assets/icon.png" width="128" alt="OpenStream app icon">
+<img src="docs/assets/neuroverse-icon.png" width="128" alt="NeuroVerse app icon">
 
-# OpenStream
+# NeuroVerse
 
 **Movies, series and anime in one native Android app.**
 
 Browse what's trending, pick up where you left off, and watch with a real player:
 quality switching, subtitles, dubs, downloads and picture-in-picture.
 
-[![Latest release](https://img.shields.io/github/v/release/Ivorisnoob/OpenStream?color=FF5F8A&label=release)](https://github.com/Ivorisnoob/OpenStream/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/asifbiswas96/Neuroverse?color=0A38A8&label=release)](https://github.com/asifbiswas96/Neuroverse/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1A1030)](LICENSE)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
 
-[**Download the latest APK**](https://github.com/Ivorisnoob/OpenStream/releases/latest)
+[**Download the latest APK**](https://github.com/asifbiswas96/Neuroverse/releases/latest)
 
 </div>
+
+NeuroVerse is a streaming app built on top of [OpenStream](https://github.com/Ivorisnoob/OpenStream),
+with credit to its author and contributors for the base app, player and features.
 
 ## Screenshots
 
@@ -96,7 +99,7 @@ quality switching, subtitles, dubs, downloads and picture-in-picture.
 
 ## How streams work
 
-OpenStream doesn't host any video. Titles and artwork come from [TMDB](https://www.themoviedb.org/).
+NeuroVerse doesn't host any video. Titles and artwork come from [TMDB](https://www.themoviedb.org/).
 Streams come from **source extensions** listed in a JSON catalog. The app checks every installed
 source in parallel, ranks the results, and plays the best one. If a source fails, it moves on to
 the next.
@@ -111,8 +114,8 @@ You need Android Studio (or JDK 17 and the Android SDK) and a free
 [TMDB API key](https://www.themoviedb.org/settings/api).
 
 ```bash
-git clone https://github.com/Ivorisnoob/OpenStream.git
-cd OpenStream
+git clone https://github.com/asifbiswas96/Neuroverse.git
+cd Neuroverse
 echo "TMDB_API_KEY=your_key_here" >> local.properties
 ./gradlew installDebug
 ```
@@ -141,6 +144,8 @@ Bug reports, fixes and new sources are all welcome. Start with [CONTRIBUTING.md]
 
 ## Acknowledgments
 
+- [OpenStream](https://github.com/Ivorisnoob/OpenStream) for the base app, player and features.
+  NeuroVerse is built on it, with credit to its author and contributors.
 - [TMDB](https://www.themoviedb.org/) for metadata and artwork. This product uses the TMDB API but
   is not endorsed or certified by TMDB.
 - [OpenSubtitles](https://www.opensubtitles.org/) for subtitles
