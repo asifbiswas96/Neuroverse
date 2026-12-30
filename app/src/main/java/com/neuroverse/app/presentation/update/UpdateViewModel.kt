@@ -164,20 +164,6 @@ class UpdateViewModel @Inject constructor(
             ?: apks.firstOrNull()
     }
 
-    /** Compares the numbers in tags like `v2.0`, `2.0.1` or `ALPHA_0.4`; suffixes such as `-debug` are ignored. */
-    private fun isNewerVersion(latest: String, current: String): Boolean {
-        fun numbers(version: String): List<Int>? =
-            Regex("""\d+(\.\d+)*""").find(version)?.value?.split(".")?.map { it.toInt() }
-        val l = numbers(latest) ?: return false
-        val c = numbers(current) ?: return false
-        for (i in 0 until maxOf(l.size, c.size)) {
-            val lv = l.getOrElse(i) { 0 }
-            val cv = c.getOrElse(i) { 0 }
-            if (lv != cv) return lv > cv
-        }
-        return false
-    }
-
     override fun onCleared() {
         downloadJob?.cancel()
     }
@@ -187,6 +173,20 @@ class UpdateViewModel @Inject constructor(
         const val PROGRESS_POLL_MS = 400L
         val SPLIT_ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
     }
+}
+
+/** Compares the numbers in tags like `v2.0`, `2.0.1` or `ALPHA_0.4`; suffixes such as `-debug` are ignored. */
+internal fun isNewerVersion(latest: String, current: String): Boolean {
+    fun numbers(version: String): List<Int>? =
+        Regex("""\d+(\.\d+)*""").find(version)?.value?.split(".")?.map { it.toInt() }
+    val l = numbers(latest) ?: return false
+    val c = numbers(current) ?: return false
+    for (i in 0 until maxOf(l.size, c.size)) {
+        val lv = l.getOrElse(i) { 0 }
+        val cv = c.getOrElse(i) { 0 }
+        if (lv != cv) return lv > cv
+    }
+    return false
 }
 
 /** An https link on GitHub, where release assets are served from. */

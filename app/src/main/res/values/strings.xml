@@ -1717,6 +1717,8 @@
     <string name="look_own_sub">The shader you wrote</string>
     <string name="look_note">A look is used on every video you play until you change it. HDR videos look a little less bright with one on.</string>
     <string name="up_is_here">%1$s is here</string>
+    <string name="up_dialog_body">You have %1$s. Update now for the newest sources and fixes.</string>
+    <string name="up_dialog_later">Later</string>
     <string name="up_you_have">You have %1$s</string>
     <string name="up_all_versions">All versions</string>
     <plurals name="store_ready">

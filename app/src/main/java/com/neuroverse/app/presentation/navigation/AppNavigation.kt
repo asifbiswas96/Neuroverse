@@ -50,6 +50,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.WideNavigationRail
@@ -130,6 +131,7 @@ import com.neuroverse.app.presentation.settings.VideoShaderSettingsScreen
 import com.neuroverse.app.presentation.shortcuts.AppShortcut
 import com.neuroverse.app.presentation.shortcuts.ShortcutRequest
 import com.neuroverse.app.presentation.stats.StatsScreen
+import com.neuroverse.app.presentation.update.StartupUpdateViewModel
 import com.neuroverse.app.presentation.update.UpdateScreen
 import com.neuroverse.app.presentation.watch_history.WatchHistoryScreen
 import com.neuroverse.app.presentation.watch_later.WatchLaterScreen
@@ -216,6 +218,8 @@ fun AppNavigation(
     val nowPlaying by miniPlayerViewModel.session.nowPlaying.collectAsState()
     val pendingPlayback by miniPlayerViewModel.handoff.pending.collectAsState()
     val appViewModel: AppViewModel = hiltViewModel()
+    val startupUpdateViewModel: StartupUpdateViewModel = hiltViewModel()
+    val startupUpdate by startupUpdateViewModel.state.collectAsState()
     // The tab Settings says to open on; fixed for this NavHost, which can't change its start.
     val startRoute = remember {
         when (appViewModel.startScreen) {
@@ -754,6 +758,30 @@ fun AppNavigation(
                 OfflineBanner(
                     showDownloadsAction = !onDownloads,
                     onOpenDownloads = { openTab(Screen.Downloads) }
+                )
+            }
+
+            // Offer a newer release as soon as the app opens; the update screen does the rest.
+            val updateState = startupUpdate
+            if (updateState is StartupUpdateViewModel.State.Available) {
+                val release = updateState.release
+                AlertDialog(
+                    onDismissRequest = { startupUpdateViewModel.dismiss() },
+                    title = { Text(stringResource(R.string.up_is_here, release.tagName)) },
+                    text = { Text(stringResource(R.string.up_dialog_body, startupUpdateViewModel.currentVersion)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            startupUpdateViewModel.dismiss()
+                            navController.navigate(Screen.Update.route)
+                        }) {
+                            Text(stringResource(R.string.up_title))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { startupUpdateViewModel.dismiss() }) {
+                            Text(stringResource(R.string.up_dialog_later))
+                        }
+                    }
                 )
             }
 

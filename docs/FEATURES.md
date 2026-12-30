@@ -397,6 +397,8 @@ Moved from CLAUDE.md. One heading per feature.
   preview, unless animations are off. Settings and the player's Looks page share the gallery; the TV
   keeps its icon grid. A new preset needs a `LookGroup`, which the compiler asks for.
 - **App updates.** `UpdateScreen` shows one card that carries an update from found to installed.
+  A launch check (`StartupUpdateViewModel`) offers a newer release as a dialog as soon as the app
+  opens; a failed check stays silent and the screen remains the manual way to look.
   `parseReleaseNotes` splits the GitHub notes: the first picture is the cover, a list whose points all
   start in bold becomes cards, and other headings fold.
 
