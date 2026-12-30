@@ -31,6 +31,8 @@ enum class ExtensionEngineType(val key: String) {
     VIDKING_WEBVIEW("vidking-webview"),
     /** Any embeddable web player, described by URL templates. */
     WEB_EMBED("web-embed"),
+    /** A site whose pages are found by searching it; `searchUrl` is a template with `{query}`. */
+    SITE_SEARCH("site-search"),
     /** Anime sites; `endpoint` is the site's origin. Titles are matched through AniList. */
     ANIKOTO("anikoto"),
     REANIME("reanime"),
@@ -59,7 +61,9 @@ data class ExtensionEngine(
     val qualityFilter: String? = null,
     /** `web-embed` only: player URL templates, see `WebEmbedSpec`. */
     val movieUrl: String? = null,
-    val tvUrl: String? = null
+    val tvUrl: String? = null,
+    /** `site-search` only: a search URL template whose `{query}` is replaced with the title. */
+    val searchUrl: String? = null
 ) {
     val isRunnable: Boolean
         get() = when (type) {
@@ -67,6 +71,8 @@ data class ExtensionEngine(
             ExtensionEngineType.VIDKING_WEBVIEW -> true
             ExtensionEngineType.WEB_EMBED ->
                 listOfNotNull(movieUrl, tvUrl).any { it.startsWith("https://") }
+            ExtensionEngineType.SITE_SEARCH ->
+                searchUrl?.startsWith("https://") == true
             ExtensionEngineType.ANIKOTO,
             ExtensionEngineType.REANIME,
             ExtensionEngineType.ANIMEPAHE,

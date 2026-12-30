@@ -107,7 +107,8 @@ class ExtensionIndexParser @Inject constructor() {
                 language = entry.engine.language?.trim()?.takeIf { it.isNotEmpty() },
                 qualityFilter = entry.engine.qualityFilter?.trim()?.takeIf { it.isNotEmpty() },
                 movieUrl = entry.engine.movieUrl?.trim()?.takeIf { it.isNotEmpty() },
-                tvUrl = entry.engine.tvUrl?.trim()?.takeIf { it.isNotEmpty() }
+                tvUrl = entry.engine.tvUrl?.trim()?.takeIf { it.isNotEmpty() },
+                searchUrl = entry.engine.searchUrl?.trim()?.takeIf { it.isNotEmpty() }
             ),
             isFallback = entry.fallback || engineType == ExtensionEngineType.VIDKING_WEBVIEW,
             installedByDefault = entry.installedByDefault

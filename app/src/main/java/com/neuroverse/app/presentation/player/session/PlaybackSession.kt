@@ -30,6 +30,7 @@ import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -1356,6 +1357,13 @@ class PlaybackSession @Inject constructor(
                 )
             )
             .setTrackSelector(trackSelector)
+            // Buffer more after a rebuffer so a slow source does not stall playback again every few
+            // seconds; the larger floor also smooths out minor network jitter.
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(50_000, 120_000, 3_000, 12_000)
+                    .build()
+            )
             .build()
         // Media3 picks the effect pipeline once, on the first prepare. Where Smooth motion runs the
         // pipeline exists anyway and the shader stage costs one copy pass; elsewhere the pipeline

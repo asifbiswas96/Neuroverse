@@ -13,6 +13,8 @@ import com.neuroverse.app.data.streaming.anime.AnimeSiteSpec
 import com.neuroverse.app.data.streaming.anime.CloudflareClearance
 import com.neuroverse.app.data.streaming.anime.MegaplayExtractor
 import com.neuroverse.app.data.streaming.anime.ReAnimeProvider
+import com.neuroverse.app.data.streaming.providers.SiteSearchProvider
+import com.neuroverse.app.data.streaming.providers.SiteSearchSpec
 import com.neuroverse.app.data.streaming.providers.VidkingDirectApi
 import com.neuroverse.app.data.streaming.providers.StremioAddonProvider
 import com.neuroverse.app.data.streaming.providers.VidkingDirectProvider
@@ -143,6 +145,17 @@ class ExtensionProviderRegistry @Inject constructor(
                     name = manifest.name,
                     movieUrl = engine.movieUrl,
                     tvUrl = engine.tvUrl,
+                    priority = engine.priority,
+                    isFallback = manifest.isFallback
+                )
+            )
+            ExtensionEngineType.SITE_SEARCH -> SiteSearchProvider(
+                resolver = webEmbedResolver,
+                client = streamingClient,
+                spec = SiteSearchSpec(
+                    id = "site-${manifest.id}",
+                    name = manifest.name,
+                    searchUrl = engine.searchUrl.orEmpty(),
                     priority = engine.priority,
                     isFallback = manifest.isFallback
                 )

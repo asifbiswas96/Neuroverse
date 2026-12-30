@@ -39,10 +39,14 @@ Moved from CLAUDE.md. One heading per feature.
   Engines: `vidking-direct` (`VidkingDirectApi`, encrypted payload, prefers the master playlist so
   quality switches in-player), `web-embed` and `vidking-webview` (`WebEmbedResolver`: first a native
   pass through `HosterExtractors` (Filemoon, StreamWish/VidHide, Voe, Mp4Upload, Vidmoly, ok.ru) when
-  the embed is or frames a known hoster, else a hidden WebView that records media requests).
+  the embed is or frames a known hoster, else a hidden WebView that records media requests),
+  `site-search` (`SiteSearchProvider`: searches the site by title, keeps the most title-like
+  same-origin content link and sniffs that page with `WebEmbedResolver` — for sites whose pages are
+  addressed by slug or search rather than a fixed id template).
   No live catalog entry uses `vidking-direct`, `animepahe`, `fouranimo` or `anipm-default` since
   2026-12-23; films and series come from the HdHub add-on
-  (on by default), then the web players, plus the optional Stremio add-ons.
+  (on by default), then the web players, plus the optional Stremio add-ons. Hindi dubbed anime comes
+  from the DesiFlix Stremio add-on (direct streams) and the `site-search` Hindi sites.
   Anime engines (`data/streaming/anime`): `anikoto`, `reanime`, `animepahe`, `fouranimo`, `animegg`,
   `anipm-beta` (direct HLS on AniPM's CDN) and `anipm-default` (its Settlar embed in the WebView).
   Every server a source returns must be an http(s) link (`StreamUrlPolicy`, applied in
@@ -76,7 +80,9 @@ Moved from CLAUDE.md. One heading per feature.
 - **Playback.** `PlaybackSession` owns one `ExoPlayer` for the whole app. `ExoPlayerView` attaches
   to it and never releases it; leaving the player keeps playback going in `MiniPlayer`. The session
   also records watch progress (`WatchProgressRepository`) and queues the next episode for
-  Continue Watching. Debug builds log player events under `EventLogger`.
+  Continue Watching. Debug builds log player events under `EventLogger`. A `DefaultLoadControl`
+  buffers 50s and, after a rebuffer, 12s before resuming, so a slow source does not stall playback
+  again every few seconds.
   `StreamCache` keeps bytes streams already sent (`cacheDir/playback_buffer`, LRU sized by the
   Cache size setting, a tenth of free space at most), keyed by URL + headers so a reopen within
   the links' life reads from disk; playlists are never cached, a stream that fails as a source

@@ -988,7 +988,7 @@
       "name": "DesiFlix",
       "description": "Indian daily soaps, Hindi serials, web series and movies, with an anime genre. Direct streams, no account needed.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1001,7 +1001,7 @@
         "hindi",
         "stremio"
       ],
-      "status": 3,
+      "status": 1,
       "updatedAt": "2026-12-30",
       "homepage": "https://desitvhub.eu.org",
       "installedByDefault": true,
@@ -1012,39 +1012,11 @@
       }
     },
     {
-      "id": "nv-omnistream",
-      "name": "OmniStream",
-      "description": "Multi-audio Stremio add-on: Hindi, Tamil and Telugu dubs plus anime, with direct streams. Can be slow at times.",
-      "version": "1.0.0",
-      "versionCode": 1,
-      "apiVersion": 1,
-      "authors": [
-        "NeuroVerse"
-      ],
-      "language": "Hindi",
-      "tags": [
-        "movies",
-        "series",
-        "anime",
-        "hindi",
-        "dub",
-        "stremio"
-      ],
-      "status": 3,
-      "updatedAt": "2026-12-30",
-      "installedByDefault": true,
-      "engine": {
-        "type": "stremio",
-        "endpoint": "https://omnistream.rolbol.workers.dev",
-        "priority": 16
-      }
-    },
-    {
       "id": "nv-hindi-toonflix",
       "name": "ToonFlix",
       "description": "Hindi dubbed anime and cartoons from ToonFlix.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1054,16 +1026,15 @@
         "anime",
         "hindi",
         "dub",
-        "web-embed"
+        "site-search"
       ],
       "status": 3,
       "updatedAt": "2026-12-30",
       "homepage": "https://toonflix.in/",
       "installedByDefault": true,
       "engine": {
-        "type": "web-embed",
-        "movieUrl": "https://toonflix.in/movie/{tmdbId}",
-        "tvUrl": "https://toonflix.in/tv/{tmdbId}/{season}/{episode}",
+        "type": "site-search",
+        "searchUrl": "https://toonflix.in/?s={query}",
         "priority": 17
       }
     },
@@ -1072,7 +1043,7 @@
       "name": "AnimeVerse",
       "description": "Hindi dubbed anime from AnimeVerse, with direct embed players.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1082,16 +1053,15 @@
         "anime",
         "hindi",
         "dub",
-        "web-embed"
+        "site-search"
       ],
       "status": 3,
       "updatedAt": "2026-12-30",
       "homepage": "https://animeverse-web.github.io/",
       "installedByDefault": true,
       "engine": {
-        "type": "web-embed",
-        "movieUrl": "https://animeverse-web.github.io/movie/{tmdbId}",
-        "tvUrl": "https://animeverse-web.github.io/tv/{tmdbId}/{season}/{episode}",
+        "type": "site-search",
+        "searchUrl": "https://animeverse-web.github.io/?s={query}",
         "priority": 18
       }
     },
@@ -1100,7 +1070,7 @@
       "name": "AnimeSavi",
       "description": "Hindi dubbed anime from AnimeSavi, subbed and dubbed releases side by side.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1110,16 +1080,15 @@
         "anime",
         "hindi",
         "dub",
-        "web-embed"
+        "site-search"
       ],
       "status": 3,
       "updatedAt": "2026-12-30",
       "homepage": "https://animesavi.com/",
       "installedByDefault": true,
       "engine": {
-        "type": "web-embed",
-        "movieUrl": "https://animesavi.com/movie/{tmdbId}",
-        "tvUrl": "https://animesavi.com/tv/{tmdbId}/{season}/{episode}",
+        "type": "site-search",
+        "searchUrl": "https://animesavi.com/?s={query}",
         "priority": 19
       }
     },
@@ -1128,7 +1097,7 @@
       "name": "AnimeHindiDub",
       "description": "Hindi dubbed anime series and movies from AnimeHindiDub.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1138,16 +1107,15 @@
         "anime",
         "hindi",
         "dub",
-        "web-embed"
+        "site-search"
       ],
       "status": 3,
       "updatedAt": "2026-12-30",
       "homepage": "https://animehindidub.com/",
       "installedByDefault": true,
       "engine": {
-        "type": "web-embed",
-        "movieUrl": "https://animehindidub.com/movie/{tmdbId}",
-        "tvUrl": "https://animehindidub.com/tv/{tmdbId}/{season}/{episode}",
+        "type": "site-search",
+        "searchUrl": "https://animehindidub.com/?s={query}",
         "priority": 20
       }
     },
@@ -1156,7 +1124,7 @@
       "name": "HelloAnime",
       "description": "Hindi dubbed anime from HelloAnime.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1166,16 +1134,15 @@
         "anime",
         "hindi",
         "dub",
-        "web-embed"
+        "site-search"
       ],
       "status": 3,
       "updatedAt": "2026-12-30",
       "homepage": "https://helloanime.in/",
       "installedByDefault": true,
       "engine": {
-        "type": "web-embed",
-        "movieUrl": "https://helloanime.in/movie/{tmdbId}",
-        "tvUrl": "https://helloanime.in/tv/{tmdbId}/{season}/{episode}",
+        "type": "site-search",
+        "searchUrl": "https://helloanime.in/?s={query}",
         "priority": 21
       }
     },
@@ -1184,7 +1151,7 @@
       "name": "HindiAnime",
       "description": "Hindi dubbed anime from HindiAnime.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1194,16 +1161,15 @@
         "anime",
         "hindi",
         "dub",
-        "web-embed"
+        "site-search"
       ],
       "status": 3,
       "updatedAt": "2026-12-30",
       "homepage": "https://hindianime.org/",
       "installedByDefault": true,
       "engine": {
-        "type": "web-embed",
-        "movieUrl": "https://hindianime.org/movie/{tmdbId}",
-        "tvUrl": "https://hindianime.org/tv/{tmdbId}/{season}/{episode}",
+        "type": "site-search",
+        "searchUrl": "https://hindianime.org/?s={query}",
         "priority": 22
       }
     },
@@ -1212,7 +1178,7 @@
       "name": "HindiAnime Plus",
       "description": "Extra Hindi dubbed anime catalog from HindiAnime Plus.",
       "version": "1.0.0",
-      "versionCode": 1,
+      "versionCode": 2,
       "apiVersion": 1,
       "authors": [
         "NeuroVerse"
@@ -1222,16 +1188,15 @@
         "anime",
         "hindi",
         "dub",
-        "web-embed"
+        "site-search"
       ],
       "status": 3,
       "updatedAt": "2026-12-30",
       "homepage": "https://www.hindianime.site/",
       "installedByDefault": true,
       "engine": {
-        "type": "web-embed",
-        "movieUrl": "https://www.hindianime.site/movie/{tmdbId}",
-        "tvUrl": "https://www.hindianime.site/tv/{tmdbId}/{season}/{episode}",
+        "type": "site-search",
+        "searchUrl": "https://www.hindianime.site/?s={query}",
         "priority": 23
       }
     }
