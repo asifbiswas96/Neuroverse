@@ -982,6 +982,62 @@
         "type": "vidking-webview",
         "priority": 100
       }
+    },
+    {
+      "id": "nv-desiflix",
+      "name": "DesiFlix",
+      "description": "Indian daily soaps, Hindi serials, web series and movies, with an anime genre. Direct streams, no account needed.",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "NeuroVerse"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "movies",
+        "series",
+        "anime",
+        "hindi",
+        "stremio"
+      ],
+      "status": 3,
+      "updatedAt": "2026-12-30",
+      "homepage": "https://desitvhub.eu.org",
+      "installedByDefault": true,
+      "engine": {
+        "type": "stremio",
+        "endpoint": "https://manifest.desitvhub.eu.org",
+        "priority": 15
+      }
+    },
+    {
+      "id": "nv-omnistream",
+      "name": "OmniStream",
+      "description": "Multi-audio Stremio add-on: Hindi, Tamil and Telugu dubs plus anime, with direct streams. Can be slow at times.",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "NeuroVerse"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "movies",
+        "series",
+        "anime",
+        "hindi",
+        "dub",
+        "stremio"
+      ],
+      "status": 3,
+      "updatedAt": "2026-12-30",
+      "installedByDefault": true,
+      "engine": {
+        "type": "stremio",
+        "endpoint": "https://omnistream.rolbol.workers.dev",
+        "priority": 16
+      }
     }
   ]
 }
