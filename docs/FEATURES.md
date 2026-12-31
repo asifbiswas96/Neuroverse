@@ -57,6 +57,13 @@ Moved from CLAUDE.md. One heading per feature.
   when none is installed), and any other title skips `hindianime` providers. The flag is set from
   the TMDB details (`AnimeDetailsDto.isAnimeTitle()`: genre Animation and original language `ja`)
   and survives downloads through `DownloadTarget.isAnime` (Room schema version 11).
+  `HindiAnimeCatalog` also acts as the availability index: it caches the HindiAnime catalog
+  (`HindiAnimeMatcher`: exact title, equal word sets, else word-set Jaccard >= 0.6, movie and
+  series kept apart) and `AnimeRepositoryImpl` filters every TMDB list it returns — Home catalogs,
+  service rows, search results, genre shelves, Time to Spare and the "More like this"
+  recommendations — to the anime titles it carries, leaving non-anime titles, and every list when
+  the catalog cannot be fetched, untouched. `HosterExtractors.vidmoly` reads the player `file:`
+  from either the unpacked script or the page around it (single or double quotes).
   Films and series come from the HdHub add-on
   (on by default), then the web players, plus the optional Stremio add-ons. Hindi's DesiFlix
   Stremio add-on stays for its Indian serials and films (its anime tag no longer routes anime).

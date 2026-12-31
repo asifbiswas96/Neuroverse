@@ -170,8 +170,10 @@ class HosterExtractors @Inject constructor(
     private fun vidmoly(url: String, referer: String?): List<HosterStream> {
         val embed = url.replace("/w/", "/embed-").let { if ("/embed-" in it && !it.endsWith(".html")) "$it.html" else it }
         val html = fetch(embed, referer ?: "https://vidmoly.to/")
-        val script = PackerUnpacker.unpack(packedScript(html) ?: html)
-        val file = Regex("""file\s*:\s*"([^"]+\.m3u8[^"]*)"""").find(script)?.groupValues?.get(1) ?: return emptyList()
+        // The player setup can sit in the page next to the packed script, not only inside it,
+        // and its `file:` value may be single or double quoted.
+        val script = PackerUnpacker.unpack(packedScript(html) ?: html) + "\n" + html
+        val file = Regex("""file\s*:\s*['"]([^'"]+\.m3u8[^'"]*)['"]""").find(script)?.groupValues?.get(1) ?: return emptyList()
         return listOf(stream(file, embed, Host.VIDMOLY))
     }
 

@@ -20,20 +20,16 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
-import java.text.Normalizer
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * HindiAnime (hindianime.site): a Hindi-dubbed anime catalog keyed by TMDB-derived slugs.
  *
- * The site's `/api/catalog` lists every title it carries and each title's `/extracted/<slug>.json`
- * gives its episodes and the servers the site plays them from. Every server is a Hindi-dubbed
- * route: the primary is the site's own zero-ad player (`/api/clean-abyss?v=...`, answered with
- * `{success, streamUrl, type}`), with StreamTape or an embed page as backups.
- *
- * Titles are matched to TMDB by normalized name, since the catalog carries no TMDB or AniList id;
- * the year breaks a tie when several titles share a name.
+ * The title and its slug come from [HindiAnimeCatalog], which also decides which anime titles
+ * Home and search show. Each title's `/extracted/<slug>.json` gives its episodes and the servers
+ * the site plays them from. Every server is a Hindi-dubbed route: the primary is the site's own
+ * zero-ad player (`/api/clean-abyss?v=...`, answered with `{success, streamUrl, type}`), with
+ * StreamTape or an embed page as backups.
  *
  * Undocumented behaviour relied on: the catalog and details APIs answer unauthenticated JSON;
  * clean-abyss answers `{success, streamUrl, type}` where `type` is `direct`, `hls` or an iframe
@@ -41,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class HindiAnimeProvider(
     spec: AnimeSiteSpec,
+    private val catalog: HindiAnimeCatalog,
     private val client: OkHttpClient,
     private val json: Json,
     private val hosters: HosterExtractors,
@@ -55,19 +52,21 @@ class HindiAnimeProvider(
     private val base: String = spec.baseUrl.trimEnd('/')
     private val detailCache = ConcurrentHashMap<String, TitleDetails>()
 
-    @Volatile
-    private var catalogTitles: List<CatalogTitle>? = null
-    @Volatile
-    private var catalogFetchedAt = 0L
-
     override suspend fun resolve(identity: MediaIdentity): Result<List<VideoServer>> = runCatching {
         if (identity.tmdbType !in setOf("movie", "tv")) return@runCatching emptyList()
         val title = catalogTitle(identity) ?: return@runCatching emptyList()
         withContext(Dispatchers.IO) { streamsFor(title, identity) }
     }
 
-    private suspend fun streamsFor(title: CatalogTitle, identity: MediaIdentity): List<VideoServer> {
-        val details = details(title) ?: return emptyList()
+    private suspend fun catalogTitle(identity: MediaIdentity): HindiAnimeTitle? {
+        val matcher = catalog.matcher() ?: return null
+        val isMovie = identity.tmdbType == "movie"
+        return matcher.match(identity.title, isMovie)
+            ?: identity.originalTitle?.let { matcher.match(it, isMovie) }
+    }
+
+    private suspend fun streamsFor(title: HindiAnimeTitle, identity: MediaIdentity): List<VideoServer> {
+        val details = details(title.slug) ?: return emptyList()
         val episode = details.episodes.firstOrNull { it.episode == identity.episode && it.season == identity.season }
             ?: details.episodes.firstOrNull { it.episode == identity.episode }
             ?: return emptyList()
@@ -116,7 +115,7 @@ class HindiAnimeProvider(
             providerName = siteName,
             name = "${candidate.name.ifBlank { "Hindi" }} · ${candidate.audioLabel ?: "Hindi"}",
             url = resolved.url,
-            quality = if (isHls) StreamQuality.UNKNOWN else StreamQuality.UNKNOWN,
+            quality = StreamQuality.UNKNOWN,
             audio = StreamAudio.DUB,
             mimeType = if (isHls) HLS_MIME_TYPE else null,
             audioLanguage = "Hindi",
@@ -164,81 +163,19 @@ class HindiAnimeProvider(
         }.getOrNull()
     }
 
-    // region Catalog
-
-    private suspend fun catalogTitle(identity: MediaIdentity): CatalogTitle? {
-        return matchCatalog(identity.title, identity.year)
-            ?: identity.originalTitle?.let { matchCatalog(it, identity.year) }
-    }
-
-    private suspend fun matchCatalog(query: String, year: Int?): CatalogTitle? {
-        val normalized = normalize(query)
-        if (normalized.isBlank()) return null
-        val entries = catalogTitles()
-        val exact = entries.filter { normalize(it.title) == normalized }
-        val pool = exact.ifEmpty {
-            entries.filter {
-                val n = normalize(it.title)
-                n.contains(normalized) || normalized.contains(n)
-            }
-        }
-        if (pool.isEmpty()) return null
-        return if (year != null) {
-            pool.minByOrNull { it.year?.let { y -> kotlin.math.abs(y - year) } ?: Int.MAX_VALUE }
-        } else {
-            pool.first()
-        }
-    }
-
-    private suspend fun catalogTitles(): List<CatalogTitle> {
-        val now = System.currentTimeMillis()
-        catalogTitles?.takeIf { now - catalogFetchedAt < CATALOG_TTL_MS }?.let { return it }
-        val fresh = runCatching {
-            val body = client.fetch("$base/api/catalog", mapOf("Accept" to "application/json"))
-            val root = json.parseToJsonElement(body).jsonObject
-            val titles = mutableListOf<CatalogTitle>()
-            (root["series"] as? JsonArray)?.forEach { element ->
-                element.jsonObject.toCatalogTitle()?.let { titles += it }
-            }
-            (root["movies"] as? JsonArray)?.forEach { element ->
-                element.jsonObject.toCatalogTitle()?.let { titles += it }
-            }
-            titles
-        }.getOrDefault(emptyList())
-        if (fresh.isNotEmpty()) {
-            catalogTitles = fresh
-            catalogFetchedAt = now
-        }
-        return catalogTitles ?: fresh
-    }
-
-    private fun JsonObject.toCatalogTitle(): CatalogTitle? {
-        val title = this["title"]?.jsonPrimitive?.contentOrNull ?: return null
-        val slug = this["id"]?.jsonPrimitive?.contentOrNull
-            ?: this["link"]?.jsonPrimitive?.contentOrNull?.substringAfterLast('/')?.trim('/')
-            ?: return null
-        return CatalogTitle(
-            slug = slug,
-            title = title,
-            year = this["year"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
-        )
-    }
-
-    // endregion
-
     // region Details
 
-    private suspend fun details(title: CatalogTitle): TitleDetails? {
-        detailCache[title.slug]?.let { return it }
+    private suspend fun details(slug: String): TitleDetails? {
+        detailCache[slug]?.let { return it }
         return runCatching {
             val body = client.fetch(
-                "$base/extracted/${title.slug.urlEncoded()}.json",
+                "$base/extracted/${slug.urlEncoded()}.json",
                 mapOf("Accept" to "application/json", "Referer" to "$base/")
             )
             val root = json.parseToJsonElement(body).jsonObject
             val episodes = (root["episodes"] as? JsonArray).orEmpty().mapNotNull { it.jsonObject.toEpisode() }
             if (episodes.isEmpty()) return null
-            TitleDetails(episodes).also { detailCache[title.slug] = it }
+            TitleDetails(episodes).also { detailCache[slug] = it }
         }.getOrNull()
     }
 
@@ -259,15 +196,6 @@ class HindiAnimeProvider(
 
     // endregion
 
-    private fun normalize(value: String): String =
-        Normalizer.normalize(value, Normalizer.Form.NFKD)
-            .lowercase(Locale.ROOT)
-            .replace(Regex("[^a-z0-9\\s]"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-
-    private data class CatalogTitle(val slug: String, val title: String, val year: Int?)
-
     private data class TitleDetails(val episodes: List<Episode>)
 
     private data class Episode(val season: Int, val episode: Int, val servers: List<ServerCandidate>)
@@ -275,8 +203,4 @@ class HindiAnimeProvider(
     private data class ServerCandidate(val name: String, val url: String, val audioLabel: String?)
 
     private data class ResolvedStream(val url: String, val type: String)
-
-    private companion object {
-        const val CATALOG_TTL_MS = 30 * 60 * 1000L
-    }
 }

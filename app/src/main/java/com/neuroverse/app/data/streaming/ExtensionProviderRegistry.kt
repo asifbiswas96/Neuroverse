@@ -9,6 +9,7 @@ import com.neuroverse.app.data.streaming.anime.AnipmDefaultProvider
 import com.neuroverse.app.data.streaming.hosters.HosterExtractors
 import com.neuroverse.app.data.streaming.anime.AnimeGGProvider
 import com.neuroverse.app.data.streaming.anime.FourAnimoProvider
+import com.neuroverse.app.data.streaming.anime.HindiAnimeCatalog
 import com.neuroverse.app.data.streaming.anime.HindiAnimeProvider
 import com.neuroverse.app.data.streaming.anime.AnimeSiteSpec
 import com.neuroverse.app.data.streaming.anime.CloudflareClearance
@@ -78,6 +79,7 @@ class ExtensionProviderRegistry @Inject constructor(
     private val megaplayExtractor: MegaplayExtractor,
     private val cloudflareClearance: CloudflareClearance,
     private val hosterExtractors: HosterExtractors,
+    private val hindiAnimeCatalog: HindiAnimeCatalog,
     @Named("StreamingClient") private val streamingClient: OkHttpClient,
     private val json: Json
 ) {
@@ -210,6 +212,7 @@ class ExtensionProviderRegistry @Inject constructor(
             )
             ExtensionEngineType.HINDIANIME -> HindiAnimeProvider(
                 spec = animeSiteSpec(manifest),
+                catalog = hindiAnimeCatalog,
                 client = streamingClient,
                 json = json,
                 hosters = hosterExtractors,

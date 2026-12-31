@@ -6,6 +6,8 @@ import com.neuroverse.app.data.remote.TmdbApi
 import com.neuroverse.app.data.remote.model.AnimeDetailsDto
 import com.neuroverse.app.data.remote.model.AnimeDto
 import com.neuroverse.app.data.remote.model.SeasonDetailsDto
+import com.neuroverse.app.data.streaming.anime.HindiAnimeCatalog
+import com.neuroverse.app.data.streaming.anime.isAnimeItem
 import com.neuroverse.app.data.settings.AppSettingsStore
 import com.neuroverse.app.domain.repository.AnimeRepository
 import kotlinx.coroutines.async
@@ -30,7 +32,9 @@ class AnimeRepositoryImpl @Inject constructor(
     private val sharedPreferences: SharedPreferences,
     private val json: Json,
     private val kids: KidsContentFilter,
-    private val appSettings: AppSettingsStore
+    private val appSettings: AppSettingsStore,
+    /** Which anime titles the HindiAnime source can serve; the rest stay hidden. */
+    private val hindiAnime: HindiAnimeCatalog
 ) : AnimeRepository {
 
     private val HISTORY_KEY = "watch_history_list"
@@ -71,6 +75,15 @@ class AnimeRepositoryImpl @Inject constructor(
     }
 
     /** A list saved by an older version, until the first successful load replaces it. */
+    /**
+     * Anime titles show only when the HindiAnime catalog carries them; everything else is left
+     * as it is. Without the catalog (not fetched or stored yet) nothing is hidden.
+     */
+    private suspend fun List<AnimeDto>.availableAnime(): List<AnimeDto> {
+        val matcher = hindiAnime.matcher() ?: return this
+        return filter { item -> !item.isAnimeItem() || matcher.match(item.name, item.isMovie) != null }
+    }
+
     private fun readLegacyCatalog(key: String): CachedCatalog? = runCatching {
         sharedPreferences.getString(key, null)?.let { json.decodeFromString<CachedCatalog>(it) }
     }.getOrNull()
@@ -130,7 +143,7 @@ class AnimeRepositoryImpl @Inject constructor(
         val moviesPreFiltered = catalog == AnimeCatalog.POPULAR_MOVIES || catalog == AnimeCatalog.TOP_RATED_MOVIES ||
             catalog == AnimeCatalog.ANIME_MOVIES
         kids.filter(
-            results.filter { it.posterPath != null }.distinctBy { "${it.mediaType}:${it.id}" },
+            results.filter { it.posterPath != null }.distinctBy { "${it.mediaType}:${it.id}" }.availableAnime(),
             moviesPreFiltered = moviesPreFiltered
         )
     }
@@ -172,6 +185,7 @@ class AnimeRepositoryImpl @Inject constructor(
             }
             val combined = (movies.await() + series.await())
                 .filter { it.posterPath != null }
+                .availableAnime()
                 // Home's rows key their cards by TMDB id, which a movie and a show can share.
                 .distinctBy { it.id }
                 .sortedByDescending { it.popularity ?: 0.0 }
@@ -205,6 +219,7 @@ class AnimeRepositoryImpl @Inject constructor(
             }
             val combined = (movies?.await().orEmpty() + series?.await().orEmpty())
                 .filter { it.posterPath != null }
+                .availableAnime()
                 .sortedByDescending { it.popularity ?: 0.0 }
             kids.filter(combined, moviesPreFiltered = true)
         }
@@ -229,6 +244,7 @@ class AnimeRepositoryImpl @Inject constructor(
             }
             val combined = (films?.await().orEmpty() + series?.await().orEmpty())
                 .filter { it.posterPath != null }
+                .availableAnime()
                 .sortedByDescending { it.popularity ?: 0.0 }
             kids.filter(combined, moviesPreFiltered = true)
         }
@@ -249,7 +265,10 @@ class AnimeRepositoryImpl @Inject constructor(
             api.discoverTvWith(filters + kids.tvDiscoverParams()).results
                 .filterNot { show -> show.genreIds.orEmpty().any { it in NOT_FOR_AN_EVENING } }
         }
-        kids.filter(found.filter { it.posterPath != null }.map { it.copy(mediaType = mediaType) }, moviesPreFiltered = true)
+        kids.filter(
+            found.filter { it.posterPath != null }.map { it.copy(mediaType = mediaType) }.availableAnime(),
+            moviesPreFiltered = true
+        )
     }
 
     override suspend fun getShortDetails(id: Int, mediaType: String): Result<AnimeDetailsDto> = runCatching {
@@ -276,14 +295,13 @@ class AnimeRepositoryImpl @Inject constructor(
             }
         }
 
-        kids.filter(
-            AnimeSearchResults.prepare(
-                tvShows = tvShows,
-                movies = movies,
-                sortBy = sortBy,
-                query = query
-            )
+        val prepared = AnimeSearchResults.prepare(
+            tvShows = tvShows,
+            movies = movies,
+            sortBy = sortBy,
+            query = query
         )
+        kids.filter(prepared.availableAnime())
     }
 
     override suspend fun getAnimeDetails(id: Int): Result<AnimeDetailsDto> = runCatching {
@@ -297,11 +315,20 @@ class AnimeRepositoryImpl @Inject constructor(
     override suspend fun getMediaDetails(id: Int, mediaType: String, fresh: Boolean): Result<AnimeDetailsDto> = runCatching {
         val api = if (fresh) freshApi else api
         // Everything the title page shows, in one request (and one cache entry the screens share).
-        if (mediaType == "movie") {
+        val details = if (mediaType == "movie") {
             api.getMovieDetails(id = id, appendToResponse = "videos,credits,recommendations")
         } else {
             api.getAnimeDetails(id = id, appendToResponse = "videos,aggregate_credits,recommendations")
         }
+        details.withAvailableRecommendations()
+    }
+
+    /** "More like this" drops anime the HindiAnime catalog does not carry. */
+    private suspend fun AnimeDetailsDto.withAvailableRecommendations(): AnimeDetailsDto {
+        val recommendations = recommendations ?: return this
+        val filtered = recommendations.results.availableAnime()
+        if (filtered.size == recommendations.results.size) return this
+        return copy(recommendations = recommendations.copy(results = filtered))
     }
 
     override suspend fun getSeasonDetails(animeId: Int, seasonNumber: Int, fresh: Boolean): Result<SeasonDetailsDto> = runCatching {
