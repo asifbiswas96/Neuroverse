@@ -48,7 +48,7 @@ import com.neuroverse.app.R
 import com.neuroverse.app.data.settings.ThemeMode
 import com.neuroverse.app.ui.theme.artworkColorScheme
 
-/** The launcher icon's two layers, so this is the real mark rather than a lookalike. */
+/** The launcher icon's mark: the NeuroVerse logo on its light-blue field. */
 @Composable
 internal fun AppMark(size: Dp, modifier: Modifier = Modifier) {
     Box(
@@ -57,7 +57,11 @@ internal fun AppMark(size: Dp, modifier: Modifier = Modifier) {
             .clip(MaterialShapes.Cookie9Sided.toShape())
             .background(Color(0xFFBFE0FB))
     ) {
-        Image(painterResource(R.drawable.nv_foreground), contentDescription = null, modifier = Modifier.fillMaxSize())
+        Image(
+            painterResource(R.drawable.nv_logo),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().padding(16.dp)
+        )
     }
 }
 

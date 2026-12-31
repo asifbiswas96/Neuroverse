@@ -252,11 +252,13 @@ Moved from CLAUDE.md. One heading per feature.
   `SettingEntry`; search, tiles and pages are all drawn from that by `SettingsLayout`. The first page
   is whose profile it is, then a tile per category with its `status`, how it stands right now. Beside
   an open page (tablets, a phone on its side) the tiles are rows. `SettingsBoard` has the parts that
-  show rather than tell: `ThemeRow` (`ThemeLooks`, shared with the welcome), `SpaceRow` for downloads
+  show rather than tell: `ThemeRow` (`ThemeLooks`, shared with the welcome), `AppRow` (the mark,
+  `AppMark`, drawn straight from the logo onto its light-blue field), `SpaceRow` for downloads
   and the cache, `HomeRowItem`, which is dragged by its handle (`RowDrag`), and the sheets for
   languages and the kids lock. The TV has its own settings screen.
   `PlayerPreferences` keeps caption style and the preferred audio and subtitle language, shared by the
-  player and Settings. `MainActivity` applies the theme. Cache size and preload are device settings
+  player and Settings; the audio language starts at Hindi, so an anime with a Hindi dub opens on the
+  Hindi track until another is picked. `MainActivity` applies the theme. Cache size and preload are device settings
   and stay out of `LibraryBackup`. The phone screen is a list of categories (`SettingsLayout`: one
   pane in portrait, list and page side by side when wider) with a search over every setting
   (`SettingsSearch`) that opens the category and pulses the row; the catalogue is in `SettingsScreen`.

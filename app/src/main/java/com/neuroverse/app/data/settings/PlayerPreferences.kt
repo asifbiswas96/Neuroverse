@@ -21,8 +21,8 @@ class PlayerPreferences @Inject constructor(
     private val _captionStyle = MutableStateFlow(loadCaptionStyle())
     val captionStyle: StateFlow<CaptionStyleSettings> = _captionStyle.asStateFlow()
 
-    /** Audio language last picked (for example `en` for dubs), or null to follow each stream. */
-    private val _audioLanguage = MutableStateFlow(prefs.getString(KEY_AUDIO, null))
+    /** Audio language last picked (for example `en` for dubs); Hindi until one is picked, so Hindi dubs play first. */
+    private val _audioLanguage = MutableStateFlow(prefs.getString(KEY_AUDIO, DEFAULT_AUDIO_LANGUAGE))
     val audioLanguage: StateFlow<String?> = _audioLanguage.asStateFlow()
 
     /**
@@ -59,6 +59,9 @@ class PlayerPreferences @Inject constructor(
     companion object {
         /** Stored when the user turned subtitles off; the player's SUBTITLES_OFF has the same value. */
         const val SUBTITLES_OFF = "off"
+
+        /** Spoken language preferred when the user has not picked one: Hindi, so anime dubs start in Hindi. */
+        const val DEFAULT_AUDIO_LANGUAGE = "hi"
 
         private const val KEY_CAPTION_STYLE = "caption_style"
         private const val KEY_AUDIO = "preferred_audio_language"
