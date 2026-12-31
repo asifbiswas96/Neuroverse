@@ -162,6 +162,71 @@ class WebEmbedResolver @Inject constructor(
         return sniff(spec, embedUrl, referer, timeoutMs)
     }
 
+    /**
+     * Loads [url] in a hidden WebView and collects the anchor hrefs its rendered page exposes, for
+     * sites whose content links are built by JavaScript. Waits briefly for the page to render
+     * before reading the links, then returns them as they appear in the DOM.
+     */
+    suspend fun extractLinks(url: String, timeoutMs: Long = 12_000): List<String> {
+        if (!url.startsWith("https://")) return emptyList()
+        return webViewSemaphore.withPermit {
+            withContext(Dispatchers.Main.immediate) {
+                suspendCancellableCoroutine { continuation ->
+                    val handler = Handler(Looper.getMainLooper())
+                    val links = mutableListOf<String>()
+                    var finished = false
+                    lateinit var webView: WebView
+
+                    fun finish() {
+                        if (finished) return
+                        finished = true
+                        webView.stopLoading()
+                        webView.loadUrl("about:blank")
+                        webView.removeJavascriptInterface(LINK_BRIDGE_NAME)
+                        webView.destroy()
+                        if (continuation.isActive) continuation.resume(links.toList())
+                    }
+
+                    val bridge = LinkBridge { payload ->
+                        handler.post {
+                            val root = runCatching { json.parseToJsonElement(payload) }.getOrNull()
+                            if (root is JsonArray) {
+                                root.forEach { item ->
+                                    (item as? JsonPrimitive)?.contentOrNull?.let { href ->
+                                        if (href.isNotBlank() && href !in links) links += href
+                                    }
+                                }
+                            }
+                            finish()
+                        }
+                    }
+
+                    webView = WebView(context).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                        settings.userAgentString = BROWSER_USER_AGENT
+                        settings.setSupportMultipleWindows(false)
+                        settings.javaScriptCanOpenWindowsAutomatically = false
+                        addJavascriptInterface(bridge, LINK_BRIDGE_NAME)
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView, url: String) {
+                                super.onPageFinished(view, url)
+                                view.evaluateJavascript(LINK_SCRIPT, null)
+                            }
+                        }
+                    }
+
+                    continuation.invokeOnCancellation {
+                        handler.post { if (!finished) { finished = true; webView.destroy() } }
+                    }
+                    handler.postDelayed({ finish() }, timeoutMs)
+                    webView.loadUrl(url)
+                }
+            }
+        }
+    }
+
     private data class NativeLookupResult(
         val servers: List<VideoServer> = emptyList(),
         val isDeadHost: Boolean = false
@@ -510,6 +575,13 @@ class WebEmbedResolver @Inject constructor(
         fun onMetadataFound(payload: String) = onPayload(payload)
     }
 
+    private class LinkBridge(
+        private val onLinks: (String) -> Unit
+    ) {
+        @JavascriptInterface
+        fun onLinksFound(payload: String) = onLinks(payload)
+    }
+
     private data class SniffedStream(
         val url: String,
         val quality: String?,
@@ -530,6 +602,7 @@ class WebEmbedResolver @Inject constructor(
     private companion object {
         const val TAG = "WebEmbedResolver"
         const val BRIDGE_NAME = "NeuroVerseSniffer"
+        const val LINK_BRIDGE_NAME = "NeuroVerseLinkBridge"
         const val MAX_CONCURRENT_WEBVIEWS = 3
         const val TIMEOUT_MS = 12_000L
         const val SETTLE_DELAY_MS = 900L
@@ -599,6 +672,20 @@ class WebEmbedResolver @Inject constructor(
                     if (button) { try { button.click(); } catch (_) {} }
                     if (attempts >= 8) clearInterval(nudge);
                 }, 1200);
+            })();
+            """.trimIndent()
+
+        /** Collects the rendered page's anchor hrefs after a short wait for JS to build them. */
+        val LINK_SCRIPT =
+            """
+            (function() {
+                setTimeout(function() {
+                    var hrefs = [];
+                    document.querySelectorAll('a[href]').forEach(function(a) {
+                        hrefs.push(a.getAttribute('href'));
+                    });
+                    try { window.NeuroVerseLinkBridge.onLinksFound(JSON.stringify(hrefs)); } catch (_) {}
+                }, 2500);
             })();
             """.trimIndent()
     }

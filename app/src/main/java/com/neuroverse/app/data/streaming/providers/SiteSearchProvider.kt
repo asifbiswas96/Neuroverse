@@ -46,8 +46,13 @@ class SiteSearchProvider(
 
     override suspend fun resolve(identity: MediaIdentity): Result<List<VideoServer>> = runCatching {
         val searchUrl = spec.searchUrlFor(identity) ?: return@runCatching emptyList()
-        val html = fetch(searchUrl) ?: return@runCatching emptyList()
-        val page = pickResultLink(html, searchUrl, identity.title) ?: return@runCatching emptyList()
+        // Server-rendered links first; for JS-built pages, read them from the rendered DOM.
+        val htmlLinks = LINK.findAll(fetch(searchUrl).orEmpty())
+            .map { it.groupValues[1].trim() }
+            .toList()
+        val page = pickBestLink(htmlLinks, searchUrl, identity.title)
+            ?: pickBestLink(resolver.extractLinks(searchUrl), searchUrl, identity.title)
+        page ?: return@runCatching emptyList()
         resolver.sniffDirect(spec.id, spec.name, spec.name, page)
     }
 
@@ -62,14 +67,14 @@ class SiteSearchProvider(
     }.getOrNull()
 
     /**
-     * Picks the most title-like content link on the search page: a same-origin link that is not
-     * navigation or a static asset, scored by how many title words its path holds.
+     * Picks the most title-like content link: a same-origin link that is not navigation or a
+     * static asset, scored by how many title words its path holds.
      */
-    private fun pickResultLink(html: String, searchUrl: String, title: String): String? {
+    private fun pickBestLink(links: List<String>, searchUrl: String, title: String): String? {
         val origin = originOf(searchUrl) ?: return null
         val titleWords = title.lowercase().split(NON_ALNUM).filter { it.length > 2 }.toSet()
-        return LINK.findAll(html)
-            .map { resolveHref(it.groupValues[1].trim(), origin) }
+        return links.asSequence()
+            .map { resolveHref(it, origin) }
             .filter { it.startsWith("https://") && originOf(it) == origin }
             .filter { href -> NAVIGATION.none { it in href.lowercase() } }
             .filter { href -> !STATIC_EXT.matches(href.substringAfterLast('.', "")) }

@@ -42,7 +42,8 @@ Moved from CLAUDE.md. One heading per feature.
   the embed is or frames a known hoster, else a hidden WebView that records media requests),
   `site-search` (`SiteSearchProvider`: searches the site by title, keeps the most title-like
   same-origin content link and sniffs that page with `WebEmbedResolver` — for sites whose pages are
-  addressed by slug or search rather than a fixed id template).
+  addressed by slug or search rather than a fixed id template; when the search page builds its links
+  in JavaScript, `WebEmbedResolver.extractLinks` reads the rendered DOM through a hidden WebView).
   No live catalog entry uses `vidking-direct`, `animepahe`, `fouranimo` or `anipm-default` since
   2026-12-23; films and series come from the HdHub add-on
   (on by default), then the web players, plus the optional Stremio add-ons. Hindi dubbed anime comes
