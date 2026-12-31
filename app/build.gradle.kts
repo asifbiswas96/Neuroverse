@@ -29,8 +29,8 @@ android {
         applicationId = "com.neuroverse.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1010
-        versionName = "1.6.3"
+        versionCode = 1011
+        versionName = "1.6.4"
 
         val localProperties = Properties()
         val localPropertiesFile = rootProject.file("local.properties")
