@@ -49,7 +49,14 @@ Moved from CLAUDE.md. One heading per feature.
   `hindianime` (`HindiAnimeProvider`: the HindiAnime catalog (`/api/catalog`) matched by title,
   its per-title `/extracted/<slug>.json` for episodes and servers, and the site's own resolvers —
   `clean-abyss` (a zero-ad player answered with `{success, streamUrl, type}`), `resolve-stream`
-  for StreamTape, known hosters, or a WebView sniff for anything else).
+  for StreamTape, known hosters, or a WebView sniff for anything else). The clean player is a thin
+  wrapper around Abyss.to's player at `play.abyssplayer.com/<id>`; the `v` id is that page's slug.
+  When the wrapper API fails, the provider sniffed the Abyss player through
+  `WebEmbedResolver.sniffIframe`: the player only redirects away when opened as the top page and
+  needs the embed origin as Referer, so a wrapper page is loaded on that origin
+  (`https://filesforever.link/`) and embeds the player in an iframe. Android WebView requests take
+  about 8 s to reach the video on a fast network, so HindiAnime's embed sniffs wait
+  `EMBED_TIMEOUT_MS` (15 s) instead of the 12 s default.
   On 2026-12-31 the other anime sources (`anikoto`, `reanime`, `animegg`, `anipm-beta`,
   `animepahe`, `fouranimo`, `anipm-default`) and the `site-search` Hindi sites were retired:
   anime is served only by `hindianime`. `StreamingRepositoryImpl` enforces this per request:
@@ -62,7 +69,8 @@ Moved from CLAUDE.md. One heading per feature.
   series kept apart) and `AnimeRepositoryImpl` filters every TMDB list it returns — Home catalogs,
   service rows, search results, genre shelves, Time to Spare and the "More like this"
   recommendations — to the anime titles it carries, leaving non-anime titles, and every list when
-  the catalog cannot be fetched, untouched. `HosterExtractors.vidmoly` reads the player `file:`
+  the catalog cannot be fetched, untouched. On an anime title's own page "More like this" is
+  filtered to catalog titles only (no live-action Japanese films beside anime). `HosterExtractors.vidmoly` reads the player `file:`
   from either the unpacked script or the page around it (single or double quotes).
   Films and series come from the HdHub add-on
   (on by default), then the web players, plus the optional Stremio add-ons. Hindi's DesiFlix

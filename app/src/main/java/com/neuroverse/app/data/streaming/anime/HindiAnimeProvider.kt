@@ -82,8 +82,10 @@ class HindiAnimeProvider(
         val url = candidate.url
         return when {
             url.startsWith("/api/clean-abyss") -> {
-                cleanAbyss(url)?.let { resolved -> listOf(server(resolved, candidate, identity)) }.orEmpty()
+                cleanAbyss(url)?.let { resolved -> listOf(server(resolved, candidate, identity)) }
+                    ?: abyssSniff(url, candidate, identity)
             }
+            url.contains("abyssplayer.com/") -> abyssSniff(url, candidate, identity)
             "streamtape.com/" in url -> {
                 resolveStream(url)?.let { resolved -> listOf(server(resolved, candidate, identity)) }.orEmpty()
             }
@@ -129,7 +131,29 @@ class HindiAnimeProvider(
             name = candidate.name,
             providerName = siteName,
             embedUrl = url,
-            referer = "$base/"
+            referer = "$base/",
+            timeoutMs = EMBED_TIMEOUT_MS
+        ).map { it.copy(audio = StreamAudio.DUB, audioLanguage = "Hindi") }
+    }
+
+    /**
+     * The site's own clean player (`/api/clean-abyss?v=...`) is a thin wrapper around Abyss.to's
+     * player at `play.abyssplayer.com/<id>`. When the wrapper is down (or slow) the player still
+     * works when framed: it only redirects away when opened as the top-level page, so it is
+     * sniffed through a wrapper page on the embed origin it expects.
+     */
+    private suspend fun abyssSniff(path: String, candidate: ServerCandidate, identity: MediaIdentity): List<VideoServer> {
+        val abyssId = Regex("""[?&]v=([A-Za-z0-9_-]+)""").find(path)?.groupValues?.get(1)
+            ?: path.substringAfterLast("abyssplayer.com/").substringBefore('?').substringBefore('/')
+                .takeIf { it.isNotBlank() }
+            ?: return emptyList()
+        return webEmbed.sniffIframe(
+            id = "$id-${identity.cacheKey}-abyss-$abyssId",
+            name = candidate.name.ifBlank { "Hindi" },
+            providerName = siteName,
+            embedUrl = "https://play.abyssplayer.com/$abyssId",
+            pageUrl = ABYSS_FRAME_ORIGIN,
+            timeoutMs = EMBED_TIMEOUT_MS
         ).map { it.copy(audio = StreamAudio.DUB, audioLanguage = "Hindi") }
     }
 
@@ -203,4 +227,10 @@ class HindiAnimeProvider(
     private data class ServerCandidate(val name: String, val url: String, val audioLabel: String?)
 
     private data class ResolvedStream(val url: String, val type: String)
+
+    private companion object {
+        /** Embed pages load several third-party scripts before the media request appears. */
+        const val EMBED_TIMEOUT_MS = 15_000L
+        const val ABYSS_FRAME_ORIGIN = "https://filesforever.link/"
+    }
 }

@@ -163,6 +163,35 @@ class WebEmbedResolver @Inject constructor(
     }
 
     /**
+     * Sniffs a player URL that only plays when framed by its parent page: the player checks who
+     * frames it and redirects away when opened directly (abyssplayer), so a small wrapper page on
+     * [pageUrl]'s origin embeds it in an iframe and the media request is caught from there.
+     */
+    suspend fun sniffIframe(
+        id: String,
+        name: String,
+        providerName: String,
+        embedUrl: String,
+        pageUrl: String,
+        timeoutMs: Long = TIMEOUT_MS
+    ): List<VideoServer> {
+        if (!embedUrl.startsWith("https://") || !pageUrl.startsWith("https://")) return emptyList()
+        val spec = WebEmbedSpec(
+            id = id,
+            name = name,
+            movieUrl = null,
+            tvUrl = null,
+            priority = 0,
+            isFallback = true,
+            providerName = providerName
+        )
+        val wrapper = "<!doctype html><html><body style=\"margin:0;background:#000\">" +
+            "<iframe src=\"$embedUrl\" allowfullscreen style=\"width:100%;height:100%;border:0\"></iframe>" +
+            "</body></html>"
+        return sniff(spec, pageUrl, null, timeoutMs, wrapperHtml = wrapper)
+    }
+
+    /**
      * Loads [url] in a hidden WebView and collects the anchor hrefs its rendered page exposes, for
      * sites whose content links are built by JavaScript. Waits briefly for the page to render
      * before reading the links, then returns them as they appear in the DOM.
@@ -286,7 +315,9 @@ class WebEmbedResolver @Inject constructor(
         spec: WebEmbedSpec,
         embedUrl: String,
         referer: String? = null,
-        timeoutMs: Long = TIMEOUT_MS
+        timeoutMs: Long = TIMEOUT_MS,
+        /** When set, this page is loaded on [embedUrl]'s origin and frames the player in an iframe. */
+        wrapperHtml: String? = null
     ): List<VideoServer> {
         val embedHost = Uri.parse(embedUrl).host.orEmpty()
         val defaultHeaders = originHeaders(embedUrl).let { headers ->
@@ -477,7 +508,13 @@ class WebEmbedResolver @Inject constructor(
                     }
 
                     handler.postDelayed(timeoutRunnable, timeoutMs)
-                    webView.loadUrl(embedUrl, mapOf("Referer" to defaultHeaders.getValue("Referer")))
+                    if (wrapperHtml != null) {
+                        // The page URL must be the origin the player trusts; a data/about page
+                        // gets no video from abyssplayer.
+                        webView.loadDataWithBaseURL(embedUrl, wrapperHtml, "text/html", "utf-8", embedUrl)
+                    } else {
+                        webView.loadUrl(embedUrl, mapOf("Referer" to defaultHeaders.getValue("Referer")))
+                    }
                 }
             }
         }

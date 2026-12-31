@@ -6,6 +6,7 @@ import com.neuroverse.app.data.remote.TmdbApi
 import com.neuroverse.app.data.remote.model.AnimeDetailsDto
 import com.neuroverse.app.data.remote.model.AnimeDto
 import com.neuroverse.app.data.remote.model.SeasonDetailsDto
+import com.neuroverse.app.data.remote.model.isAnimeTitle
 import com.neuroverse.app.data.streaming.anime.HindiAnimeCatalog
 import com.neuroverse.app.data.streaming.anime.isAnimeItem
 import com.neuroverse.app.data.settings.AppSettingsStore
@@ -323,10 +324,18 @@ class AnimeRepositoryImpl @Inject constructor(
         details.withAvailableRecommendations()
     }
 
-    /** "More like this" drops anime the HindiAnime catalog does not carry. */
+    /**
+     * "More like this": on an anime page only titles the HindiAnime catalog carries; on other
+     * pages only anime titles outside the catalog are dropped.
+     */
     private suspend fun AnimeDetailsDto.withAvailableRecommendations(): AnimeDetailsDto {
         val recommendations = recommendations ?: return this
-        val filtered = recommendations.results.availableAnime()
+        val matcher = hindiAnime.matcher() ?: return this
+        val filtered = if (isAnimeTitle()) {
+            recommendations.results.filter { matcher.match(it.name, it.isMovie) != null }
+        } else {
+            recommendations.results.filter { item -> !item.isAnimeItem() || matcher.match(item.name, item.isMovie) != null }
+        }
         if (filtered.size == recommendations.results.size) return this
         return copy(recommendations = recommendations.copy(results = filtered))
     }
