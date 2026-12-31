@@ -3,8 +3,8 @@ package com.neuroverse.app.presentation.update
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neuroverse.app.BuildConfig
-import com.neuroverse.app.data.remote.GithubApi
 import com.neuroverse.app.data.remote.GithubReleaseDto
+import com.neuroverse.app.data.remote.GithubReleases
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +19,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class StartupUpdateViewModel @Inject constructor(
-    githubApi: GithubApi
+    releases: GithubReleases
 ) : ViewModel() {
 
     sealed interface State {
@@ -34,7 +34,7 @@ class StartupUpdateViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _state.value = runCatching { githubApi.getLatestRelease() }.fold(
+            _state.value = runCatching { releases.latest() }.fold(
                 onSuccess = { release ->
                     if (isNewerVersion(release.tagName, currentVersion)) {
                         State.Available(release)

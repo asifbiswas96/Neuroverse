@@ -12,9 +12,9 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neuroverse.app.BuildConfig
-import com.neuroverse.app.data.remote.GithubApi
 import com.neuroverse.app.data.remote.GithubAssetDto
 import com.neuroverse.app.data.remote.GithubReleaseDto
+import com.neuroverse.app.data.remote.GithubReleases
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +41,7 @@ sealed interface UpdateUiState {
 
 @HiltViewModel
 class UpdateViewModel @Inject constructor(
-    private val githubApi: GithubApi,
+    private val releases: GithubReleases,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -61,7 +61,7 @@ class UpdateViewModel @Inject constructor(
     fun checkForUpdate() {
         viewModelScope.launch {
             _uiState.value = UpdateUiState.Checking
-            _uiState.value = runCatching { githubApi.getLatestRelease() }.fold(
+            _uiState.value = runCatching { releases.latest() }.fold(
                 onSuccess = { release ->
                     if (isNewerVersion(release.tagName, currentVersion)) {
                         UpdateUiState.Available(release, pickAsset(release))

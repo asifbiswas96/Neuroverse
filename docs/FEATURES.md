@@ -439,6 +439,11 @@ Moved from CLAUDE.md. One heading per feature.
 - **App updates.** `UpdateScreen` shows one card that carries an update from found to installed.
   A launch check (`StartupUpdateViewModel`) offers a newer release as a dialog as soon as the app
   opens; a failed check stays silent and the screen remains the manual way to look.
+  `GithubReleases` asks the GitHub API first and falls back to the release Atom feed
+  (`github.com/asifbiswas96/Neuroverse/releases.atom`), then to the `releases/latest` redirect,
+  because the unauthenticated API allows 60 requests an hour per IP and many phones share one on
+  mobile carriers. The feed's tag, title and notes make the same `GithubReleaseDto`, with the
+  asset URL built from the tag (`NeuroVerse-universal.apk`).
   `parseReleaseNotes` splits the GitHub notes: the first picture is the cover, a list whose points all
   start in bold becomes cards, and other headings fold.
 
