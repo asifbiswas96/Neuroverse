@@ -13,7 +13,9 @@ Moved from CLAUDE.md. One heading per feature.
   Users rank installed sources (Marketplace > Installed, `ExtensionStateStore.sourceOrder`); a
   provider's priority is its position. Search mode (`SourceSearchMode` in `AppSettings`): all at
   once (rank by quality, order breaks ties) or in order (one at a time, stop at the first with
-  streams; ranking puts the order before quality; "Find more" searches everything).
+  streams; ranking puts the order before quality; "Find more" searches everything). At equal
+  quality, dubbed audio outranks subtitled audio (`StreamAudio` ranks, DUB above SUB), matching
+  the player's Hindi-first default.
   The player's automatic search first asks the source that last played this title
   (`rememberWorkingSource`, kept per movie and per show across its episodes for the 100 titles
   played most recently; a title nothing has played yet gets the normal search) on its own, and

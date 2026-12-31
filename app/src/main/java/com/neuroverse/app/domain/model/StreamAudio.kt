@@ -4,8 +4,8 @@ import androidx.annotation.StringRes
 import com.neuroverse.app.R
 
 enum class StreamAudio(val label: String, @StringRes val labelRes: Int?, val rank: Int) {
-    SUB("Sub", R.string.audio_sub, 4),
-    DUB("Dub", R.string.player_dub, 3),
+    DUB("Dub", R.string.player_dub, 4),
+    SUB("Sub", R.string.audio_sub, 3),
     MULTI("Multi-audio", R.string.audio_multi, 2),
     RAW("Raw", R.string.audio_raw, 1),
     UNKNOWN("", null, 0);
