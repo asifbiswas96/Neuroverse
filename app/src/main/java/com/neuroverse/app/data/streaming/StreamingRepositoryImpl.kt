@@ -304,10 +304,11 @@ class StreamingRepositoryImpl @Inject constructor(
                 Result.failure(error)
             }
         }
+        val timeoutMs = provider.timeoutMs.takeIf { it > 0 } ?: PROVIDER_TIMEOUT_MS
         try {
             val result = try {
-                withTimeoutOrNull(PROVIDER_TIMEOUT_MS) { work.await() }
-                    ?: Result.failure(IOException("No answer within ${PROVIDER_TIMEOUT_MS / 1000} s"))
+                withTimeoutOrNull(timeoutMs) { work.await() }
+                    ?: Result.failure(IOException("No answer within ${timeoutMs / 1000} s"))
             } catch (cancelled: CancellationException) {
                 // Rethrows only if the caller is really gone; otherwise every provider must
                 // produce an outcome, or the resolution would wait for it forever.

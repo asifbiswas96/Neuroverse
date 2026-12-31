@@ -10,6 +10,9 @@ interface StreamProvider {
     val isEnabled: Boolean
     val isFallback: Boolean
         get() = false
+    /** Longest this provider may take when the default 25 s is too short for its embeds; 0 = default. */
+    val timeoutMs: Long
+        get() = 0L
 
     suspend fun resolve(identity: MediaIdentity): Result<List<VideoServer>>
 }

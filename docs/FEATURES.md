@@ -56,7 +56,9 @@ Moved from CLAUDE.md. One heading per feature.
   needs the embed origin as Referer, so a wrapper page is loaded on that origin
   (`https://filesforever.link/`) and embeds the player in an iframe. Android WebView requests take
   about 8 s to reach the video on a fast network, so HindiAnime's embed sniffs wait
-  `EMBED_TIMEOUT_MS` (15 s) instead of the 12 s default.
+  `EMBED_TIMEOUT_MS` (30 s) instead of the 12 s default, and `HindiAnimeProvider.timeoutMs` gives
+  it 45 s. Servers are tried together; 2 s after the first stream arrives the remaining slow
+  sniffs are cancelled so playback can start.
   On 2026-12-31 the other anime sources (`anikoto`, `reanime`, `animegg`, `anipm-beta`,
   `animepahe`, `fouranimo`, `anipm-default`) and the `site-search` Hindi sites were retired:
   anime is served only by `hindianime`. `StreamingRepositoryImpl` enforces this per request:
@@ -110,8 +112,8 @@ Moved from CLAUDE.md. One heading per feature.
   to it and never releases it; leaving the player keeps playback going in `MiniPlayer`. The session
   also records watch progress (`WatchProgressRepository`) and queues the next episode for
   Continue Watching. Debug builds log player events under `EventLogger`. A `DefaultLoadControl`
-  buffers 50s and, after a rebuffer, 12s before resuming, so a slow source does not stall playback
-  again every few seconds.
+  buffers 30s (60s max) and resumes 3s after a rebuffer, so a stall does not turn into a long
+  freeze on a slow connection.
   `StreamCache` keeps bytes streams already sent (`cacheDir/playback_buffer`, LRU sized by the
   Cache size setting, a tenth of free space at most), keyed by URL + headers so a reopen within
   the links' life reads from disk; playlists are never cached, a stream that fails as a source
@@ -383,7 +385,8 @@ Moved from CLAUDE.md. One heading per feature.
   a real D-pad surface: Home/Details/Search/Saved/Downloads/Sources/Settings all
   request initial focus, confirm deletions in place (no dialogs/sheets/dropdowns),
   and route their ViewModels from the phone feature packages unchanged. `StreamQuality`
-  cap (`streamMaxHeight`, default 1080p) lives in `AppSettingsStore`. Phone paths are
+  cap (`streamMaxHeight`, default 720p; mobile data cap `meteredMaxHeight`, default 480p) lives
+  in `AppSettingsStore`. Phone paths are
   untouched; phone-only affordances (document pickers, typed text, cast sheet) are
   guarded by `tvControls` in the shared player components.
 

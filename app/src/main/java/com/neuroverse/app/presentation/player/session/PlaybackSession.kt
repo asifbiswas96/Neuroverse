@@ -1357,11 +1357,12 @@ class PlaybackSession @Inject constructor(
                 )
             )
             .setTrackSelector(trackSelector)
-            // Buffer more after a rebuffer so a slow source does not stall playback again every few
-            // seconds; the larger floor also smooths out minor network jitter.
+            // Keep a comfortable cushion against network jitter, but start playback after a short
+            // wait and resume soon after a rebuffer: the earlier 12 s resume threshold made every
+            // stall feel like a long freeze on a slow connection.
             .setLoadControl(
                 DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(50_000, 120_000, 3_000, 12_000)
+                    .setBufferDurationsMs(30_000, 60_000, 2_500, 3_000)
                     .build()
             )
             .build()

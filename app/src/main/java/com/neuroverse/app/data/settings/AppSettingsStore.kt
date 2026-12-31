@@ -111,7 +111,7 @@ data class AppSettings(
     /** Tallest rendition a download picks from a master playlist. */
     val downloadMaxHeight: Int = 1080,
     /** Tallest rendition allowed while streaming, on any network. 0 means no limit. */
-    val streamMaxHeight: Int = 1080,
+    val streamMaxHeight: Int = 720,
     /** Picture-in-picture buttons left and right of play/pause (Android shows three at most). */
     val pipLeftAction: PipAction = PipAction.REWIND,
     val pipRightAction: PipAction = PipAction.FORWARD,
@@ -133,7 +133,7 @@ data class AppSettings(
     /** Ask before a stream runs on a metered network (once per app run). */
     val warnBeforeMeteredStream: Boolean = true,
     /** Tallest rendition allowed while streaming on a metered network; 0 means no limit. */
-    val meteredMaxHeight: Int = 720,
+    val meteredMaxHeight: Int = 480,
     /** Real-time video frame interpolation (up to 60 or 120 fps). Off by default to save battery. */
     val smoothMotionEnabled: Boolean = false,
     /** Output FPS ceiling for Smooth Motion (60 or 120). */
@@ -336,7 +336,7 @@ class AppSettingsStore @Inject constructor(
         update { it.copy(meteredMaxHeight = height.takeIf { it in AppSettings.METERED_CAPS } ?: 0) }
 
     fun setStreamMaxHeight(height: Int) =
-        update { it.copy(streamMaxHeight = height.takeIf { it in AppSettings.STREAM_CAPS } ?: 1080) }
+        update { it.copy(streamMaxHeight = height.takeIf { it in AppSettings.STREAM_CAPS } ?: 720) }
 
     fun setSmoothMotionEnabled(enabled: Boolean) = update { it.copy(smoothMotionEnabled = enabled) }
 

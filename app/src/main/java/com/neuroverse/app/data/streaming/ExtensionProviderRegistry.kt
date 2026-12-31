@@ -54,6 +54,7 @@ class ExtensionStreamProvider(
     override val displayName: String = delegate.displayName
     override val isEnabled: Boolean = delegate.isEnabled
     override val isFallback: Boolean = delegate.isFallback
+    override val timeoutMs: Long get() = delegate.timeoutMs
 
     override suspend fun resolve(identity: MediaIdentity): Result<List<VideoServer>> {
         // Every installed source passes through here, so this is where a stream URL with a

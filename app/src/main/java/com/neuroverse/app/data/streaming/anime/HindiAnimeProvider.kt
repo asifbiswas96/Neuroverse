@@ -8,10 +8,11 @@ import com.neuroverse.app.domain.model.StreamAudio
 import com.neuroverse.app.domain.model.StreamQuality
 import com.neuroverse.app.domain.model.VideoServer
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -48,6 +49,9 @@ class HindiAnimeProvider(
     override val priority: Int = spec.priority
     override val isEnabled: Boolean = true
 
+    /** Catalog and details are quick, but embed pages load many scripts before the video appears. */
+    override val timeoutMs: Long = 45_000L
+
     private val siteName: String = spec.name
     private val base: String = spec.baseUrl.trimEnd('/')
     private val detailCache = ConcurrentHashMap<String, TitleDetails>()
@@ -72,9 +76,34 @@ class HindiAnimeProvider(
             ?: return emptyList()
         if (episode.servers.isEmpty()) return emptyList()
         return coroutineScope {
-            episode.servers.map { candidate ->
-                async { runCatching { resolveCandidate(candidate, identity) }.getOrNull().orEmpty() }
-            }.awaitAll().flatten()
+            // Every server is tried at once. Once one has produced a stream, wait only a short
+            // grace for the rest (the source list can show more), then stop the slow sniffs: a
+            // working stream now beats a complete list later.
+            val results = Channel<List<VideoServer>>(Channel.UNLIMITED)
+            val jobs = episode.servers.map { candidate ->
+                launch {
+                    results.trySend(runCatching { resolveCandidate(candidate, identity) }.getOrNull().orEmpty())
+                }
+            }
+            val found = mutableListOf<VideoServer>()
+            var firstFoundAt = 0L
+            var completed = 0
+            while (completed < episode.servers.size) {
+                val wait = if (firstFoundAt == 0L) {
+                    Long.MAX_VALUE
+                } else {
+                    (GRACE_AFTER_FIRST_MS - (System.currentTimeMillis() - firstFoundAt)).coerceAtLeast(0L)
+                }
+                val batch = if (firstFoundAt == 0L) results.receive() else withTimeoutOrNull(wait) { results.receive() }
+                if (batch == null) break
+                completed++
+                if (batch.isNotEmpty()) {
+                    found += batch
+                    if (firstFoundAt == 0L) firstFoundAt = System.currentTimeMillis()
+                }
+            }
+            jobs.forEach { it.cancel() }
+            found
         }
     }
 
@@ -230,7 +259,9 @@ class HindiAnimeProvider(
 
     private companion object {
         /** Embed pages load several third-party scripts before the media request appears. */
-        const val EMBED_TIMEOUT_MS = 15_000L
+        const val EMBED_TIMEOUT_MS = 30_000L
+        /** How long to keep waiting for the other servers after the first stream arrived. */
+        const val GRACE_AFTER_FIRST_MS = 2_000L
         const val ABYSS_FRAME_ORIGIN = "https://filesforever.link/"
     }
 }
