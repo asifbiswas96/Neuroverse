@@ -285,7 +285,8 @@ class DownloadSubtitlesViewModel @Inject constructor(
         title = displayTitle,
         season = season,
         episode = episode,
-        year = year
+        year = year,
+        isAnime = isAnime
     )
 
     private companion object {

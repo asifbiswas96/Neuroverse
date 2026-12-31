@@ -43,6 +43,8 @@ enum class ExtensionEngineType(val key: String) {
     ANIPM("anipm"),
     /** AniPM's default server: Settlar's embed, resolved in a hidden WebView. */
     ANIPM_DEFAULT("anipm-default"),
+    /** HindiAnime (hindianime.site): a Hindi-dubbed anime catalog with its own stream resolvers. */
+    HINDIANIME("hindianime"),
     /** A Stremio add-on; `endpoint` is its base URL (the manifest URL without `/manifest.json`). */
     STREMIO("stremio"),
     UNSUPPORTED("unsupported");
@@ -79,7 +81,8 @@ data class ExtensionEngine(
             ExtensionEngineType.FOURANIMO,
             ExtensionEngineType.ANIMEGG,
             ExtensionEngineType.ANIPM,
-            ExtensionEngineType.ANIPM_DEFAULT -> endpoint.startsWith("https://")
+            ExtensionEngineType.ANIPM_DEFAULT,
+            ExtensionEngineType.HINDIANIME -> endpoint.startsWith("https://")
             ExtensionEngineType.STREMIO ->
                 endpoint.startsWith("https://") || endpoint.startsWith("http://")
             ExtensionEngineType.UNSUPPORTED -> false

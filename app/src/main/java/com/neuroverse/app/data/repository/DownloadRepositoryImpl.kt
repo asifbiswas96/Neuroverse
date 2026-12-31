@@ -505,7 +505,8 @@ class DownloadRepositoryImpl @Inject constructor(
         episodeTitle = target.episodeTitle,
         stillPath = target.stillPath,
         year = target.year,
-        isSmart = target.isSmart
+        isSmart = target.isSmart,
+        isAnime = target.isAnime
     )
 
     private fun DownloadEntity.toTarget() = DownloadTarget(
@@ -518,7 +519,8 @@ class DownloadRepositoryImpl @Inject constructor(
         posterPath = posterPath,
         stillPath = stillPath,
         year = year,
-        isSmart = isSmart
+        isSmart = isSmart,
+        isAnime = isAnime
     )
 
     private fun isMedia3(downloadId: String) = downloadId.startsWith("dl_") || downloadId.startsWith("hls_")

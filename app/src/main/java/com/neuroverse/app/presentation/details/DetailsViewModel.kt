@@ -11,6 +11,7 @@ import com.neuroverse.app.R
 import com.neuroverse.app.data.images.ArtworkPrefetcher
 import com.neuroverse.app.data.images.TmdbImages
 import com.neuroverse.app.data.remote.model.AnimeDetailsDto
+import com.neuroverse.app.data.remote.model.isAnimeTitle
 import com.neuroverse.app.data.local.entity.WatchLaterEntity
 import com.neuroverse.app.data.local.entity.ReminderEntity
 import com.neuroverse.app.data.remote.model.SeasonDetailsDto
@@ -437,7 +438,8 @@ class DetailsViewModel @Inject constructor(
                     episodeTitle = episode.name.takeIf { mediaType != "movie" },
                     posterPath = details.posterPath,
                     stillPath = episode.stillPath ?: details.backdropPath,
-                    year = details.date.take(4).toIntOrNull()
+                    year = details.date.take(4).toIntOrNull(),
+                    isAnime = details.isAnimeTitle()
                 )
             }
         )
@@ -482,7 +484,9 @@ class DetailsViewModel @Inject constructor(
             title = details.name,
             season = representative.seasonNumber,
             episode = representative.episodeNumber,
-            year = details.date.take(4).toIntOrNull()
+            year = details.date.take(4).toIntOrNull(),
+            isAnime = details.genres.orEmpty().any { it.id == 16 } &&
+                details.originalLanguage.equals("ja", ignoreCase = true)
         )
         downloadOptionsJob = viewModelScope.launch {
             streamingRepository.resolveServers(identity).collect { progress ->
@@ -563,7 +567,8 @@ class DetailsViewModel @Inject constructor(
         episodeTitle = episode.name.takeIf { mediaType != "movie" },
         posterPath = details.posterPath,
         stillPath = episode.stillPath ?: details.backdropPath,
-        year = details.date.take(4).toIntOrNull()
+        year = details.date.take(4).toIntOrNull(),
+        isAnime = details.isAnimeTitle()
     )
 
     // endregion

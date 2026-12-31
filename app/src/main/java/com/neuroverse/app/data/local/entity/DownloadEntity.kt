@@ -31,7 +31,9 @@ data class DownloadEntity(
     val year: Int? = null,
     val errorMessage: String? = null,
     /** True when the row was created by Smart Downloads and may be auto-managed. */
-    val isSmart: Boolean = false
+    val isSmart: Boolean = false,
+    /** True for anime: re-resolving the download asks the HindiAnime source only. */
+    val isAnime: Boolean = false
 ) {
     val displayTitle: String get() = showTitle ?: title
 

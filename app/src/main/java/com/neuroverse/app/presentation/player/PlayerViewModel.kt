@@ -31,6 +31,7 @@ import com.neuroverse.app.data.images.ArtworkPrefetcher
 import com.neuroverse.app.data.images.TmdbImages
 import com.neuroverse.app.data.playback.StreamDataGuard
 import com.neuroverse.app.data.remote.model.AnimeDetailsDto
+import com.neuroverse.app.data.remote.model.isAnimeTitle
 import com.neuroverse.app.data.remote.model.EpisodeDto
 import com.neuroverse.app.data.remote.model.SubtitleDto
 import com.neuroverse.app.data.remote.model.toAnimeDto
@@ -536,7 +537,8 @@ class PlayerViewModel @Inject constructor(
                         episodeTitle = episode?.name.takeUnless { isMovie },
                         posterPath = details.posterPath,
                         stillPath = episode?.stillPath ?: details.backdropPath,
-                        year = details.date.take(4).toIntOrNull()
+                        year = details.date.take(4).toIntOrNull(),
+                        isAnime = details.isAnimeTitle()
                     )
                 )
             }.onSuccess {
@@ -650,7 +652,8 @@ class PlayerViewModel @Inject constructor(
                         title = details.name,
                         season = seasonNumber,
                         episode = currentEpisodeNumber,
-                        year = details.date.take(4).toIntOrNull()
+                        year = details.date.take(4).toIntOrNull(),
+                        isAnime = details.isAnime()
                     )
                     currentIdentity = identity
                     if (resolveStreams) startResolution(identity)

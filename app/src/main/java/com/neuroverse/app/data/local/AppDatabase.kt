@@ -38,7 +38,7 @@ import com.neuroverse.app.data.local.entity.WatchProgressEntity
         TitleRatingEntity::class,
         LocalMediaEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

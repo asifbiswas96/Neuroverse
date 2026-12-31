@@ -3,6 +3,7 @@ package com.neuroverse.app.data.downloads
 import android.content.Context
 import android.net.ConnectivityManager
 import com.neuroverse.app.data.remote.model.EpisodeDto
+import com.neuroverse.app.data.remote.model.isAnimeTitle
 import com.neuroverse.app.data.settings.AppSettingsStore
 import com.neuroverse.app.domain.model.DownloadStatus
 import com.neuroverse.app.domain.model.DownloadTarget
@@ -200,7 +201,8 @@ class SmartDownloads @Inject constructor(
                             posterPath = details.posterPath,
                             stillPath = episode.stillPath ?: details.backdropPath,
                             year = details.date.take(4).toIntOrNull(),
-                            isSmart = true
+                            isSmart = true,
+                            isAnime = details.isAnimeTitle()
                         )
                     )
                 )

@@ -12,7 +12,9 @@ data class DownloadTarget(
     val stillPath: String?,
     val year: Int?,
     /** True when Smart Downloads owns this row and may auto-manage it. */
-    val isSmart: Boolean = false
+    val isSmart: Boolean = false,
+    /** True for anime: the download resolves from the HindiAnime source only. */
+    val isAnime: Boolean = false
 ) {
     val id: String get() = downloadIdFor(mediaType, tmdbId, season, episode)
 
@@ -22,7 +24,8 @@ data class DownloadTarget(
         title = showTitle,
         season = season,
         episode = episode,
-        year = year
+        year = year,
+        isAnime = isAnime
     )
 
     companion object {

@@ -1,6 +1,7 @@
 package com.neuroverse.app.data.streaming
 
 import android.content.SharedPreferences
+import com.neuroverse.app.domain.model.ExtensionEngineType
 import com.neuroverse.app.domain.model.MediaIdentity
 import com.neuroverse.app.domain.model.ServerResolution
 import com.neuroverse.app.domain.model.VideoServer
@@ -77,7 +78,14 @@ class StreamingRepositoryImpl @Inject constructor(
         includeFallbacks: Boolean,
         preferLastWorking: Boolean
     ): Flow<ServerResolution> = channelFlow {
-        val installedProviders = withContext(Dispatchers.IO) { providerRegistry.activeProviders() }
+        val installedProviders = withContext(Dispatchers.IO) {
+            val active = providerRegistry.activeProviders()
+            val animeProviders = active.filter { it.engineType == ExtensionEngineType.HINDIANIME }
+            when {
+                identity.isAnime -> animeProviders.ifEmpty { active }
+                else -> active.filterNot { it.engineType == ExtensionEngineType.HINDIANIME }
+            }
+        }
         val providerPriorities = installedProviders.associate { it.id to it.priority }
         val inOrder = appSettings.current.sourceSearchMode == SourceSearchMode.IN_ORDER
         val cacheable = preferLastWorking && !includeFallbacks

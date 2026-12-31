@@ -10,7 +10,9 @@ data class MediaIdentity(
     val originalTitle: String? = null,
     val season: Int = 1,
     val episode: Int = 1,
-    val year: Int? = null
+    val year: Int? = null,
+    /** True for anime (Japanese animation); anime is served only by the HindiAnime source. */
+    val isAnime: Boolean = false
 ) {
     val cacheKey: String
         get() = "$tmdbType:$tmdbId:$season:$episode"

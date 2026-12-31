@@ -9,6 +9,7 @@ import com.neuroverse.app.data.streaming.anime.AnipmDefaultProvider
 import com.neuroverse.app.data.streaming.hosters.HosterExtractors
 import com.neuroverse.app.data.streaming.anime.AnimeGGProvider
 import com.neuroverse.app.data.streaming.anime.FourAnimoProvider
+import com.neuroverse.app.data.streaming.anime.HindiAnimeProvider
 import com.neuroverse.app.data.streaming.anime.AnimeSiteSpec
 import com.neuroverse.app.data.streaming.anime.CloudflareClearance
 import com.neuroverse.app.data.streaming.anime.MegaplayExtractor
@@ -44,7 +45,9 @@ class ExtensionStreamProvider(
     /** The extension's manifest version; a different one may find different streams. */
     val versionCode: Int = 0,
     /** Stamped on every server this provider finds, so the player can say where it came from. */
-    val origin: SourceOrigin? = null
+    val origin: SourceOrigin? = null,
+    /** The catalog engine that runs this source; anime is served only by [ExtensionEngineType.HINDIANIME]. */
+    val engineType: ExtensionEngineType = ExtensionEngineType.UNSUPPORTED
 ) : StreamProvider {
     override val id: String = delegate.id
     override val displayName: String = delegate.displayName
@@ -104,7 +107,8 @@ class ExtensionProviderRegistry @Inject constructor(
                         extensionName = extension.manifest.name,
                         repoName = repo?.name.orEmpty(),
                         isOfficial = repo?.isBuiltIn ?: (repoId == BundledExtensionCatalog.OFFICIAL_REPO_ID)
-                    )
+                    ),
+                    engineType = extension.manifest.engine.type
                 )
             }
     }
@@ -202,6 +206,13 @@ class ExtensionProviderRegistry @Inject constructor(
                 mapper = animeEpisodeMapper,
                 client = streamingClient,
                 json = json,
+                webEmbed = webEmbedResolver
+            )
+            ExtensionEngineType.HINDIANIME -> HindiAnimeProvider(
+                spec = animeSiteSpec(manifest),
+                client = streamingClient,
+                json = json,
+                hosters = hosterExtractors,
                 webEmbed = webEmbedResolver
             )
             ExtensionEngineType.STREMIO -> StremioAddonProvider(

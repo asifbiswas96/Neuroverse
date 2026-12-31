@@ -45,13 +45,24 @@ Moved from CLAUDE.md. One heading per feature.
   `site-search` (`SiteSearchProvider`: searches the site by title, keeps the most title-like
   same-origin content link and sniffs that page with `WebEmbedResolver` — for sites whose pages are
   addressed by slug or search rather than a fixed id template; when the search page builds its links
-  in JavaScript, `WebEmbedResolver.extractLinks` reads the rendered DOM through a hidden WebView).
-  No live catalog entry uses `vidking-direct`, `animepahe`, `fouranimo` or `anipm-default` since
-  2026-12-23; films and series come from the HdHub add-on
-  (on by default), then the web players, plus the optional Stremio add-ons. Hindi dubbed anime comes
-  from the DesiFlix Stremio add-on (direct streams) and the `site-search` Hindi sites.
+  in JavaScript, `WebEmbedResolver.extractLinks` reads the rendered DOM through a hidden WebView),
+  `hindianime` (`HindiAnimeProvider`: the HindiAnime catalog (`/api/catalog`) matched by title,
+  its per-title `/extracted/<slug>.json` for episodes and servers, and the site's own resolvers —
+  `clean-abyss` (a zero-ad player answered with `{success, streamUrl, type}`), `resolve-stream`
+  for StreamTape, known hosters, or a WebView sniff for anything else).
+  On 2026-12-31 the other anime sources (`anikoto`, `reanime`, `animegg`, `anipm-beta`,
+  `animepahe`, `fouranimo`, `anipm-default`) and the `site-search` Hindi sites were retired:
+  anime is served only by `hindianime`. `StreamingRepositoryImpl` enforces this per request:
+  an identity flagged `isAnime` asks only `hindianime` providers (falling back to all active ones
+  when none is installed), and any other title skips `hindianime` providers. The flag is set from
+  the TMDB details (`AnimeDetailsDto.isAnimeTitle()`: genre Animation and original language `ja`)
+  and survives downloads through `DownloadTarget.isAnime` (Room schema version 11).
+  Films and series come from the HdHub add-on
+  (on by default), then the web players, plus the optional Stremio add-ons. Hindi's DesiFlix
+  Stremio add-on stays for its Indian serials and films (its anime tag no longer routes anime).
   Anime engines (`data/streaming/anime`): `anikoto`, `reanime`, `animepahe`, `fouranimo`, `animegg`,
-  `anipm-beta` (direct HLS on AniPM's CDN) and `anipm-default` (its Settlar embed in the WebView).
+  `anipm-beta` (direct HLS on AniPM's CDN), `anipm-default` (its Settlar embed in the WebView) and
+  `hindianime`; only `hindianime` is still in the live catalog.
   Every server a source returns must be an http(s) link (`StreamUrlPolicy`, applied in
   `ExtensionStreamProvider`): Media3's DefaultDataSource would otherwise open `file:`/`content:`.
   `stremio` (`StremioAddonProvider`): any Stremio add-on by base URL; direct-`url` streams only

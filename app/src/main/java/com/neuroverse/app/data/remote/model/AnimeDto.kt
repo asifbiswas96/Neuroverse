@@ -200,5 +200,9 @@ data class VideoDto(
  */
 fun AnimeDto.listKey(defaultType: String? = null): String = "${mediaType ?: defaultType}:$id"
 
+/** True for Japanese animation, the titles the HindiAnime anime source carries. */
+fun AnimeDetailsDto.isAnimeTitle(): Boolean =
+    genres.orEmpty().any { it.id == 16 } && originalLanguage.equals("ja", ignoreCase = true)
+
 /** [this] with repeats of the same title dropped, so every [listKey] in a row is unique. */
 fun List<AnimeDto>.distinctTitles(defaultType: String? = null): List<AnimeDto> = distinctBy { it.listKey(defaultType) }
