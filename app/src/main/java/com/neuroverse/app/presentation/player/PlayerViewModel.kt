@@ -5,7 +5,10 @@ import com.neuroverse.app.presentation.player.session.PlaybackHandoff
 import com.neuroverse.app.presentation.player.session.StreamConnection
 import com.neuroverse.app.data.streaming.ProbeVerdict
 import com.neuroverse.app.data.streaming.DeadStreamLinks
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.sync.withPermit
 import com.neuroverse.app.data.local.entity.LOCAL_MEDIA_TYPE
@@ -38,6 +41,7 @@ import com.neuroverse.app.data.remote.model.toAnimeDto
 import com.neuroverse.app.data.streaming.ServerChoice
 import com.neuroverse.app.domain.model.DownloadTarget
 import com.neuroverse.app.domain.model.MediaIdentity
+import com.neuroverse.app.domain.model.StreamAudio
 import com.neuroverse.app.domain.model.VideoServer
 import com.neuroverse.app.domain.model.WatchProgress
 import com.neuroverse.app.domain.repository.AnimeRepository
@@ -98,6 +102,10 @@ import javax.inject.Inject
 private const val MAX_AUTOMATIC_FAILOVERS = 3
 /** How many of the next episode's links are checked ahead of time; each costs a request or three. */
 private const val WARM_PROBED_SERVERS = 3
+/** Other servers of the current episode checked for dead links in the background. */
+private const val BACKGROUND_PROBED_SERVERS = 8
+/** Candidates probed together when picking anime's first server. */
+private const val ANIME_PROBE_BATCH = 3
 private const val STREAM_REFRESH_AGE_MS = 6 * 60 * 60 * 1_000L
 /** Episode stills preloaded behind the player, so the Up Next card and panel have them ready. */
 private const val UP_NEXT_PRELOAD_EPISODES = 3
@@ -453,6 +461,15 @@ class PlayerViewModel @Inject constructor(
     private var audioToKeep: VideoServer? = null
     /** The server [checkFirstPick] last checked, so one pick is probed once. */
     private var probedFirstPickId: String? = null
+    /** Episode whose remaining servers already got a background dead-link check. */
+    private var backgroundProbedKey: String? = null
+    /** Anime's Hindi-first pick: probes candidates and starts only a server that answered. */
+    private var animePickJob: Job? = null
+    private var animePickKey: String? = null
+    private val animeAttemptedIds = mutableSetOf<String>()
+    private val animeUnknownIds = linkedSetOf<String>()
+    @Volatile
+    private var animeResolutionComplete = false
     private var backupSourcesSearched = false
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -614,6 +631,8 @@ class PlayerViewModel @Inject constructor(
         _activeServer.value = null
         failedServerIds.clear()
         probedFirstPickId = null
+        backgroundProbedKey = null
+        resetAnimePick()
         automaticFailovers = 0
         backupSourcesSearched = false
         switchedFrom = null
@@ -814,6 +833,96 @@ class PlayerViewModel @Inject constructor(
         }.joinAll()
     }
 
+    private fun resetAnimePick() {
+        animePickJob?.cancel()
+        animePickJob = null
+        animePickKey = null
+        animeAttemptedIds.clear()
+        animeUnknownIds.clear()
+        animeResolutionComplete = false
+    }
+
+    /**
+     * Anime default: pick a Hindi-dub server that actually answers a short probe, before the
+     * player starts. Candidates are probed three at a time in tier order (Hindi-first, then
+     * other dubs, then everything else); dead links are remembered and skipped. Only if nothing
+     * answers at all does it fall back to the best remaining server, and if all are dead it
+     * leaves the source list for the viewer instead of playing a known-broken link.
+     */
+    private fun ensureAnimePick() {
+        val identity = currentIdentity ?: return
+        if (!identity.isAnime || playbackStarted || userChosenServerId != null || _activeServer.value != null) return
+        val key = identity.cacheKey
+        if (animePickKey != key) {
+            animePickJob?.cancel()
+            animePickKey = key
+            animeAttemptedIds.clear()
+            animeUnknownIds.clear()
+            animeResolutionComplete = false
+            animePickJob = null
+        }
+        if (animePickJob?.isActive == true) return
+        animePickJob = viewModelScope.launch {
+            while (isActive) {
+                if (currentIdentity?.cacheKey != key || playbackStarted || userChosenServerId != null ||
+                    _activeServer.value != null
+                ) return@launch
+                val state = _serversState.value
+                if (state is ServersState.Empty || state is ServersState.Idle) return@launch
+                val all = availableServers().filterNot { it.id in failedServerIds }
+                val pending = all
+                    .filter { it.id !in animeAttemptedIds && it.id !in animeUnknownIds && !deadLinks.isDead(it.url) }
+                    .sortedBy { animeHindiTier(it) }
+                if (pending.isEmpty()) {
+                    if (animeResolutionComplete) {
+                        val fallback = all.firstOrNull { it.id in animeUnknownIds && !deadLinks.isDead(it.url) }
+                            ?: all.firstOrNull { !deadLinks.isDead(it.url) }
+                        if (fallback != null) selectAutoServer(fallback)
+                        return@launch
+                    }
+                    delay(300)
+                    continue
+                }
+                val batch = pending.take(ANIME_PROBE_BATCH)
+                batch.forEach { animeAttemptedIds += it.id }
+                val verdicts = batch.map { server -> async { server to streamProbe.verdict(server) } }.awaitAll()
+                var playable: VideoServer? = null
+                for ((server, verdict) in verdicts) {
+                    when (verdict) {
+                        ProbeVerdict.PLAYABLE -> if (playable == null) playable = server
+                        ProbeVerdict.DEAD -> deadLinks.markDead(server.url)
+                        ProbeVerdict.UNKNOWN -> animeUnknownIds += server.id
+                    }
+                }
+                if (playable != null) {
+                    if (currentIdentity?.cacheKey == key && !playbackStarted && userChosenServerId == null &&
+                        _activeServer.value == null
+                    ) {
+                        selectAutoServer(playable)
+                    }
+                    return@launch
+                }
+            }
+        }
+    }
+
+    /** 0 = says Hindi, 1 = a dub/multi-audio release, 2 = everything else. */
+    private fun animeHindiTier(server: VideoServer): Int {
+        val text = "${server.name} ${server.providerName} ${server.audioLanguage.orEmpty()}".lowercase()
+        return when {
+            "hindi" in text -> 0
+            server.audio == StreamAudio.DUB || server.audio == StreamAudio.MULTI -> 1
+            else -> 2
+        }
+    }
+
+    private fun selectAutoServer(server: VideoServer) {
+        // It was probed just now; checkFirstPick does not need to probe it again.
+        probedFirstPickId = server.id
+        _activeServer.value = server
+        setActiveId(server.id)
+    }
+
     /**
      * The first automatic pick for this load, checked while the player opens it. A link that
      * answers dead is skipped quietly, before ExoPlayer spends its own timeouts and retries on it
@@ -857,6 +966,11 @@ class PlayerViewModel @Inject constructor(
 
     fun selectServer(serverId: String) {
         val server = availableServers().firstOrNull { it.id == serverId } ?: return
+        // Already answered 403/404/HTML lately: stay on what is playing instead of failing again.
+        if (deadLinks.isDead(server.url)) {
+            _playerEvents.tryEmit(context.getString(R.string.player_server_expired))
+            return
+        }
         userChosenServerId = serverId
         switchedFrom = _activeServer.value?.takeIf { it.id != serverId }
         failedServerIds.remove(serverId)
@@ -951,6 +1065,7 @@ class PlayerViewModel @Inject constructor(
 
     private fun startResolution(identity: MediaIdentity, includeFallbacks: Boolean = false) {
         resolutionJob?.cancel()
+        resetAnimePick()
         resolutionJob = viewModelScope.launch {
             // The automatic search asks the source that played this title last time first; a
             // widened search ("Find more", failover) goes to everything.
@@ -964,10 +1079,12 @@ class PlayerViewModel @Inject constructor(
                 android.util.Log.w("PlayerViewModel", "Source search failed", error)
                 _serversState.value = ServersState.Empty(emptyList())
             }.collect { progress ->
+                // Anime picks its own server below: a Hindi-dub stream that answered a probe.
+                val animeAuto = currentIdentity?.isAnime == true && !playbackStarted && userChosenServerId == null
                 // The server the user picked (or last picked for this episode) wins when it shows
                 // up, but only before playback starts: switching later would restart the video.
-                val rememberedId = currentIdentity?.let { streamingRepository.getRememberedServerId(it) }
-                val targetServerId = (userChosenServerId ?: rememberedId).takeUnless { playbackStarted }
+                val rememberedId = if (animeAuto) null else currentIdentity?.let { streamingRepository.getRememberedServerId(it) }
+                val targetServerId = if (animeAuto) null else (userChosenServerId ?: rememberedId).takeUnless { playbackStarted }
                 // Keep the stream the mini player is already playing at the top of the list.
                 val candidates = adoptedServer?.let { adopted ->
                     listOf(adopted) + progress.servers.filterNot { it.id == adopted.id }
@@ -980,15 +1097,44 @@ class PlayerViewModel @Inject constructor(
                             { server -> audioToKeep?.let { ServerChoice.audioFit(it, server) } ?: 0 }
                         )
                     )
-                val active = healthyServers.firstOrNull { it.id == targetServerId }
-                    ?: _activeServer.value?.takeIf { current -> healthyServers.any { it.id == current.id } }
-                    ?: healthyServers.firstOrNull()
+                val active = if (animeAuto && _activeServer.value == null) {
+                    null
+                } else {
+                    healthyServers.firstOrNull { it.id == targetServerId }
+                        ?: _activeServer.value?.takeIf { current -> healthyServers.any { it.id == current.id } }
+                        ?: healthyServers.firstOrNull()
+                }
                 _activeServer.value = active
                 if (active != null && !playbackStarted && targetServerId == null && active.id != adoptedServer?.id) {
                     checkFirstPick(active)
                 }
+                // Probe the other candidates while the viewer is still on the first source, so a
+                // dead mirror (a 403 from a file host, say) is known before it is tapped.
+                val probeKey = currentIdentity?.cacheKey
+                if (progress.isComplete && probeKey != null && backgroundProbedKey != probeKey &&
+                    !(animeAuto && active == null)
+                ) {
+                    backgroundProbedKey = probeKey
+                    val probeCandidates = healthyServers
+                        .filter { it.id != active?.id && !deadLinks.isDead(it.url) }
+                        .take(BACKGROUND_PROBED_SERVERS)
+                    if (probeCandidates.isNotEmpty()) {
+                        launch { checkLinks(probeCandidates) }
+                    }
+                }
 
+                if (animeAuto) {
+                    if (progress.isComplete) animeResolutionComplete = true
+                }
+                val waitingForAnimePick = animeAuto && active == null
                 _serversState.value = when {
+                    waitingForAnimePick -> ServersState.Resolving(
+                        servers = healthyServers,
+                        activeId = null,
+                        completedProviders = if (progress.isComplete) progress.totalProviders else progress.completedProviders,
+                        totalProviders = progress.totalProviders,
+                        failedProviders = progress.failedProviders
+                    )
                     progress.isComplete && healthyServers.isEmpty() ->
                         ServersState.Empty(progress.failedProviders)
                     progress.isComplete ->
@@ -1002,6 +1148,7 @@ class PlayerViewModel @Inject constructor(
                             failedProviders = progress.failedProviders
                         )
                 }
+                if (animeAuto && healthyServers.isNotEmpty()) ensureAnimePick()
             }
         }
     }

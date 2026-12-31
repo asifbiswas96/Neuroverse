@@ -31,7 +31,12 @@ Moved from CLAUDE.md. One heading per feature.
   how long its links stay valid, which is why the window is short.
   `StreamProbe` reads a prefix of a link (first bytes, or playlist plus first segment) to tell
   playable, dead (error status/page, empty) and no answer apart; `DeadStreamLinks` remembers dead
-  links for 10 minutes and the player sorts them last (never drops them). The player probes its
+  links for 10 minutes and the player sorts them last (never drops them). Once a search completes
+  the player probes up to 8 other servers in the background, so a dead mirror (a host answering
+  403 for a missing file) is known before it is tapped; `selectServer` refuses a link already
+  marked dead with "That one stopped working. Pick another." instead of switching and failing,
+  and a failed hand-picked server returns with "isn't responding right now. Back to ..." rather
+  than "doesn't work on this device". The player probes its
   first automatic pick while it loads and skips it silently if dead; the next-episode warm-up
   (last 5 minutes) probes the next episode's top 3. When the player screen closes before
   anything played, `PlaybackHandoff` carries the search on in the app scope, probes and starts
@@ -59,27 +64,36 @@ Moved from CLAUDE.md. One heading per feature.
   `EMBED_TIMEOUT_MS` (30 s) instead of the 12 s default, and `HindiAnimeProvider.timeoutMs` gives
   it 45 s. Servers are tried together; 2 s after the first stream arrives the remaining slow
   sniffs are cancelled so playback can start.
-  On 2026-12-31 the other anime sources (`anikoto`, `reanime`, `animegg`, `anipm-beta`,
-  `animepahe`, `fouranimo`, `anipm-default`) and the `site-search` Hindi sites were retired:
-  anime is served only by `hindianime`. `StreamingRepositoryImpl` enforces this per request:
-  an identity flagged `isAnime` asks only `hindianime` providers (falling back to all active ones
-  when none is installed), and any other title skips `hindianime` providers. The flag is set from
-  the TMDB details (`AnimeDetailsDto.isAnimeTitle()`: genre Animation and original language `ja`)
-  and survives downloads through `DownloadTarget.isAnime` (Room schema version 11).
-  `HindiAnimeCatalog` also acts as the availability index: it caches the HindiAnime catalog
-  (`HindiAnimeMatcher`: exact title, equal word sets, else word-set Jaccard >= 0.6, movie and
-  series kept apart) and `AnimeRepositoryImpl` filters every TMDB list it returns — Home catalogs,
-  service rows, search results, genre shelves, Time to Spare and the "More like this"
-  recommendations — to the anime titles it carries, leaving non-anime titles, and every list when
-  the catalog cannot be fetched, untouched. On an anime title's own page "More like this" is
-  filtered to catalog titles only (no live-action Japanese films beside anime). `HosterExtractors.vidmoly` reads the player `file:`
+  `vega` (`data/streaming/vega`): runs the vega JavaScript provider format. `VegaRuntime` loads `assets/vega/provider-runtime.js` in a hidden WebView
+  sandbox and runs each provider module in a Web Worker; `VegaHttp` serves its HTTP requests with
+  provider-isolated cookies and public-host checks; `VegaModules` downloads and caches
+  `dist/<value>/{posts,meta,episodes,stream}.js` from the provider repository (by default
+  `Zenda-Cross/vega-providers`, entry `engine.value`, cached by catalog `versionCode`).
+  `VegaProvider` searches by title, walks `getMeta` -> `linkList` -> `getEpisodes` ->
+  `getStream`, and maps each stream (URL, quality, headers, subtitles, audio hint) to a
+  `VideoServer`; its `timeoutMs` is 55 s because each stage hits the provider's site. Season
+  groups are tried best-season-first until one returns streams; site-root menu links (empty path,
+  with or without a fragment) are skipped, and movies try each real direct link until streams
+  arrive. Headers a stream carries (Gofile's Referer + Cookie, for example) are kept on the
+  `VideoServer`. The live
+  catalog carries 43 vega providers; ten are installed by default (VMovies, MoviesDrive, HdHub4u,
+  MoviesMod, UHDMovies, KatMoviesHd, 4khdHub, Anikoto, AnimeSalt, AnimeWorld), the rest can be
+  installed from Find more. When any vega provider is active it is the only engine asked, for
+  films, series and anime alike; when none is installed, `StreamingRepositoryImpl` falls back to
+  the earlier split (anime only from `hindianime`, everything else from the rest), and
+  `StreamingRepositoryImpl` still skips `hindianime` for non-anime titles in that fallback. The
+  anime flag is still set from TMDB details (`AnimeDetailsDto.isAnimeTitle()`: genre Animation and
+  original language `ja`) and stored on downloads (`DownloadTarget.isAnime`, Room schema 11).
+  The old anime engines (`anikoto`, `reanime`, `animegg`, `anipm-beta`, `animepahe`, `fouranimo`,
+  `anipm-default`), the `site-search` Hindi sites and `hindianime` remain in the code/catalog as
+  fallback but are retired from default use. `HindiAnimeCatalog` and `HindiAnimeMatcher` are
+  kept, but `AnimeRepositoryImpl` no longer filters TMDB lists or "More like this" with them:
+  anime is served by the vega providers now, so every TMDB anime stays listed.
+  `HosterExtractors.vidmoly` reads the player `file:`
   from either the unpacked script or the page around it (single or double quotes).
-  Films and series come from the HdHub add-on
-  (on by default), then the web players, plus the optional Stremio add-ons. Hindi's DesiFlix
-  Stremio add-on stays for its Indian serials and films (its anime tag no longer routes anime).
-  Anime engines (`data/streaming/anime`): `anikoto`, `reanime`, `animepahe`, `fouranimo`, `animegg`,
-  `anipm-beta` (direct HLS on AniPM's CDN), `anipm-default` (its Settlar embed in the WebView) and
-  `hindianime`; only `hindianime` is still in the live catalog.
+  The older HdHub Stremio add-on and the web-embed fallbacks are still listed for anyone who
+  installs them, but the default home/series sources are the vega providers.
+  `stremio` (`StremioAddonProvider`): any Stremio add-on by base URL; direct-`url` streams only
   Every server a source returns must be an http(s) link (`StreamUrlPolicy`, applied in
   `ExtensionStreamProvider`): Media3's DefaultDataSource would otherwise open `file:`/`content:`.
   `stremio` (`StremioAddonProvider`): any Stremio add-on by base URL; direct-`url` streams only
@@ -88,6 +102,12 @@ Moved from CLAUDE.md. One heading per feature.
   `VideoServer` can carry a MIME hint (HLS for URLs without `.m3u8`) and the source's own intro/outro
   times, which the player prefers over AniSkip. `ExtensionStreamProvider` stamps each server with its
   `SourceOrigin` (extension name, repository, official or not), which source lists show.
+  For anime, the player does not start the first server straight away: `ensureAnimePick` probes
+  candidates three at a time in tier order (mentions Hindi first, then DUB/MULTI, then the rest),
+  marks 403/404/HTML answers dead, and only assigns `_activeServer` once a candidate answers a
+  real media prefix, so playback starts on a working Hindi-dub source when one exists. If all
+  probes are unknown (slow hosts) it falls back to the first non-dead server after the search
+  completes; if every link is dead it leaves the source list for the viewer instead.
   `AnimeEpisodeMapper` maps TMDB season/episode to an AniList episode (ani.zip + AniList GraphQL, both keyless);
   megaplay embeds decrypt with a fixed AES key; `ImagePrefixStrippingDataSource` strips the fake
   PNG header some anime CDNs put before TS segments.
@@ -98,6 +118,21 @@ Moved from CLAUDE.md. One heading per feature.
   (`rememberRowCarry`, shared with Home rows in Settings). Find more leaves out what is already added
   unless it is searched for, and folds the ones that stopped working away. A source's colour and shape
   come from its key (`sourceSeed`). The TV has its own screen and shares only the view model.
+
+## Live TV
+
+- **Live TV.** The Home top bar has a Live TV pill that opens `LiveTvScreen` (route `live_tv`);
+  channels play in `LiveTvPlayerScreen` with its own ExoPlayer. Data comes from the vega
+  `liveTv` provider (IPTV-Org by country, TVGarden, Clown IPTV, PlayBox, Sun NXT, DangalPlay,
+  Pluto TV, ...), run through `VegaRuntime`/`VegaModules`: `LiveTvRepository.categories()` reads
+  the provider's `catalog.js` filters, `channels(filter, page)`/`search(query, page)` call
+  `getPosts`/`getSearchPosts` (40 channels a page, "Load more" at the bottom), and
+  `streams(link)` calls `getStream`. Streams keep their headers and, when a channel is DASH with
+  ClearKey, its `drm.clearKeys` map; the live player configures Media3 `DefaultDrmSessionManager`
+  with `C.CLEARKEY_UUID`, `FrameworkMediaDrm` and a `LocalMediaDrmCallback` that answers with the
+  key-id/key JWK set (base64url). HLS/DASH/MP4 mime types are set from the stream type or URL,
+  and a failed stream moves to the next one the provider returned before showing "Try again".
+  The JioTV channel list is not used: its URLs answer 403 on non-Jio networks.
 
 ## Catalog
 

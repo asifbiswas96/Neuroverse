@@ -47,6 +47,8 @@ enum class ExtensionEngineType(val key: String) {
     HINDIANIME("hindianime"),
     /** A Stremio add-on; `endpoint` is its base URL (the manifest URL without `/manifest.json`). */
     STREMIO("stremio"),
+    /** A vega JavaScript provider (`endpoint` repository + `value` provider folder). */
+    VEGA("vega"),
     UNSUPPORTED("unsupported");
 
     companion object {
@@ -65,7 +67,9 @@ data class ExtensionEngine(
     val movieUrl: String? = null,
     val tvUrl: String? = null,
     /** `site-search` only: a search URL template whose `{query}` is replaced with the title. */
-    val searchUrl: String? = null
+    val searchUrl: String? = null,
+    /** `vega` only: the provider folder in its repository, e.g. `drive` for MoviesDrive. */
+    val providerValue: String? = null
 ) {
     val isRunnable: Boolean
         get() = when (type) {
@@ -85,6 +89,8 @@ data class ExtensionEngine(
             ExtensionEngineType.HINDIANIME -> endpoint.startsWith("https://")
             ExtensionEngineType.STREMIO ->
                 endpoint.startsWith("https://") || endpoint.startsWith("http://")
+            ExtensionEngineType.VEGA ->
+                endpoint.startsWith("https://") && !providerValue.isNullOrBlank()
             ExtensionEngineType.UNSUPPORTED -> false
         }
 

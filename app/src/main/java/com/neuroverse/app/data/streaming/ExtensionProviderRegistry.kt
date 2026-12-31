@@ -24,6 +24,10 @@ import com.neuroverse.app.data.streaming.providers.VidkingServerSpec
 import com.neuroverse.app.data.streaming.providers.WebEmbedProvider
 import com.neuroverse.app.data.streaming.providers.WebEmbedResolver
 import com.neuroverse.app.data.streaming.providers.WebEmbedSpec
+import com.neuroverse.app.data.streaming.vega.VegaModules
+import com.neuroverse.app.data.streaming.vega.VegaProvider
+import com.neuroverse.app.data.streaming.vega.VegaRuntime
+import com.neuroverse.app.data.streaming.vega.VegaSpec
 import com.neuroverse.app.domain.model.ExtensionEngineType
 import com.neuroverse.app.domain.model.ExtensionManifest
 import com.neuroverse.app.domain.model.MarketplaceExtension
@@ -81,6 +85,8 @@ class ExtensionProviderRegistry @Inject constructor(
     private val cloudflareClearance: CloudflareClearance,
     private val hosterExtractors: HosterExtractors,
     private val hindiAnimeCatalog: HindiAnimeCatalog,
+    private val vegaRuntime: VegaRuntime,
+    private val vegaModules: VegaModules,
     @Named("StreamingClient") private val streamingClient: OkHttpClient,
     private val json: Json
 ) {
@@ -126,7 +132,7 @@ class ExtensionProviderRegistry @Inject constructor(
         if (!engine.isRunnable) return null
 
         val cacheKey = "${manifest.key}@${manifest.versionCode}@${engine.type.key}@${engine.endpoint}" +
-            "@${engine.movieUrl}@${engine.tvUrl}"
+            "@${engine.movieUrl}@${engine.tvUrl}@${engine.providerValue}"
         cache[cacheKey]?.let { return it }
 
         val delegate: StreamProvider = when (engine.type) {
@@ -227,6 +233,18 @@ class ExtensionProviderRegistry @Inject constructor(
                 baseUrl = engine.endpoint.removeSuffix("/manifest.json").trimEnd('/'),
                 client = streamingClient,
                 json = json
+            )
+            ExtensionEngineType.VEGA -> VegaProvider(
+                runtime = vegaRuntime,
+                modules = vegaModules,
+                spec = VegaSpec(
+                    id = "vega-${manifest.id}",
+                    name = manifest.name,
+                    endpoint = engine.endpoint,
+                    providerValue = engine.providerValue.orEmpty(),
+                    versionCode = manifest.versionCode,
+                    priority = engine.priority
+                )
             )
             ExtensionEngineType.UNSUPPORTED -> return null
         }

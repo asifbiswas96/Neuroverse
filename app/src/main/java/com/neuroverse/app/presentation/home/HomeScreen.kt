@@ -128,6 +128,7 @@ fun HomeScreen(
     onOpenDetails: (mediaType: String, id: Int) -> Unit,
     onOpenDownloads: () -> Unit,
     onSettingsClick: () -> Unit,
+    onOpenLiveTv: () -> Unit = {},
     profile: Profile? = null,
     onSwitchProfile: () -> Unit = {},
     /** Told when the picker takes over the whole screen, and when it lets go. */
@@ -230,7 +231,7 @@ fun HomeScreen(
                                         onPlay = { item, progress -> if (progress != null) onResume(progress) else onPlay(item.kind, item.id) }
                                     )
                                 }
-                                HomeTopBar(profile, onSettingsClick, onSwitchProfile, onKidsTap)
+                                HomeTopBar(profile, onSettingsClick, onSwitchProfile, onKidsTap, onOpenLiveTv = onOpenLiveTv)
                             }
                         }
 

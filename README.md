@@ -148,5 +148,7 @@ Bug reports, fixes and new sources are all welcome. Start with [CONTRIBUTING.md]
   NeuroVerse is built on it, with credit to its author and contributors.
 - [TMDB](https://www.themoviedb.org/) for metadata and artwork. This product uses the TMDB API but
   is not endorsed or certified by TMDB.
+- [Zenda-Cross/vega-providers](https://github.com/Zenda-Cross/vega-providers) for the provider
+  modules used by the vega engine.
 - [OpenSubtitles](https://www.opensubtitles.org/) for subtitles
 - [Material 3 Expressive](https://m3.material.io/) for the design system

@@ -1199,6 +1199,1173 @@
         "endpoint": "https://www.hindianime.site",
         "priority": 23
       }
+    },
+    {
+      "id": "nv-vega-vega",
+      "name": "VMovies",
+      "description": "vega movie and series provider (vega). Searches this source by title and extracts direct streams.",
+      "version": "2.55",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "vega",
+        "priority": 30
+      }
+    },
+    {
+      "id": "nv-vega-drive",
+      "name": "MoviesDrive",
+      "description": "vega movie and series provider (drive). Searches this source by title and extracts direct streams.",
+      "version": "2.33",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "drive",
+        "priority": 31
+      }
+    },
+    {
+      "id": "nv-vega-hdhub4u",
+      "name": "HdHub4u",
+      "description": "vega movie and series provider (hdhub4u). Searches this source by title and extracts direct streams.",
+      "version": "2.32",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "hdhub4u",
+        "priority": 32
+      }
+    },
+    {
+      "id": "nv-vega-mod",
+      "name": "MoviesMod",
+      "description": "vega movie and series provider (mod). Searches this source by title and extracts direct streams.",
+      "version": "2.17",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "mod",
+        "priority": 33
+      }
+    },
+    {
+      "id": "nv-vega-uhd",
+      "name": "UHDMovies",
+      "description": "vega movie and series provider (uhd). Searches this source by title and extracts direct streams.",
+      "version": "2.5",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "uhd",
+        "priority": 34
+      }
+    },
+    {
+      "id": "nv-vega-katmovies",
+      "name": "KatMoviesHd",
+      "description": "vega movie and series provider (katmovies). Searches this source by title and extracts direct streams.",
+      "version": "1.43",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "katmovies",
+        "priority": 35
+      }
+    },
+    {
+      "id": "nv-vega-4khdhub",
+      "name": "4khdHub",
+      "description": "vega movie and series provider (4khdhub). Searches this source by title and extracts direct streams.",
+      "version": "2.23",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "4khdhub",
+        "priority": 36
+      }
+    },
+    {
+      "id": "nv-vega-anikoto",
+      "name": "Anikoto",
+      "description": "vega anime provider (anikoto). Searches this source by title and extracts direct streams.",
+      "version": "2.5",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "anime",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "anikoto",
+        "priority": 37
+      }
+    },
+    {
+      "id": "nv-vega-animesalt",
+      "name": "AnimeSalt",
+      "description": "vega anime provider (animesalt). Searches this source by title and extracts direct streams.",
+      "version": "1.6",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "anime",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "animesalt",
+        "priority": 38
+      }
+    },
+    {
+      "id": "nv-vega-animeworld",
+      "name": "AnimeWorld",
+      "description": "vega anime provider (animeworld). Searches this source by title and extracts direct streams.",
+      "version": "1.2",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "anime",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": true,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "animeworld",
+        "priority": 39
+      }
+    },
+    {
+      "id": "nv-vega-1cinevood",
+      "name": "Cinewood",
+      "description": "vega movie and series provider (1cinevood). Searches this source by title and extracts direct streams.",
+      "version": "1.40",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "1cinevood",
+        "priority": 40
+      }
+    },
+    {
+      "id": "nv-vega-world4u",
+      "name": "World4uFree",
+      "description": "vega movie and series provider (world4u). Searches this source by title and extracts direct streams.",
+      "version": "1.8",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "world4u",
+        "priority": 41
+      }
+    },
+    {
+      "id": "nv-vega-movies4u",
+      "name": "Movies4U",
+      "description": "vega movie and series provider (movies4u). Searches this source by title and extracts direct streams.",
+      "version": "1.35",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "movies4u",
+        "priority": 42
+      }
+    },
+    {
+      "id": "nv-vega-kmmovies",
+      "name": "KmMovies",
+      "description": "vega movie and series provider (kmMovies). Searches this source by title and extracts direct streams.",
+      "version": "2.38",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "kmMovies",
+        "priority": 43
+      }
+    },
+    {
+      "id": "nv-vega-zeefliz",
+      "name": "Zeefliz",
+      "description": "vega movie and series provider (zeefliz). Searches this source by title and extracts direct streams.",
+      "version": "1.43",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "zeefliz",
+        "priority": 44
+      }
+    },
+    {
+      "id": "nv-vega-gokuhd",
+      "name": "GokuHD",
+      "description": "vega movie and series provider (gokuHD). Searches this source by title and extracts direct streams.",
+      "version": "1.9",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "gokuHD",
+        "priority": 45
+      }
+    },
+    {
+      "id": "nv-vega-luxmovies",
+      "name": "RogMovies",
+      "description": "vega movie and series provider (luxMovies). Searches this source by title and extracts direct streams.",
+      "version": "2.39",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "luxMovies",
+        "priority": 46
+      }
+    },
+    {
+      "id": "nv-vega-topmovies",
+      "name": "TopMovies",
+      "description": "vega movie and series provider (topmovies). Searches this source by title and extracts direct streams.",
+      "version": "1.22",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "topmovies",
+        "priority": 47
+      }
+    },
+    {
+      "id": "nv-vega-moviezwap",
+      "name": "MoviezWap",
+      "description": "vega movie and series provider (moviezwap). Searches this source by title and extracts direct streams.",
+      "version": "1.5",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "moviezwap",
+        "priority": 48
+      }
+    },
+    {
+      "id": "nv-vega-showbox",
+      "name": "ShowBox",
+      "description": "vega movie and series provider (showbox). Searches this source by title and extracts direct streams.",
+      "version": "1.9",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "English",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "showbox",
+        "priority": 49
+      }
+    },
+    {
+      "id": "nv-vega-netflixmirror",
+      "name": "NetflixMirror",
+      "description": "vega movie and series provider (netflixMirror). Searches this source by title and extracts direct streams.",
+      "version": "2.20",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "netflixMirror",
+        "priority": 50
+      }
+    },
+    {
+      "id": "nv-vega-primemirror",
+      "name": "PrimeMirror",
+      "description": "vega movie and series provider (primeMirror). Searches this source by title and extracts direct streams.",
+      "version": "2.19",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "primeMirror",
+        "priority": 51
+      }
+    },
+    {
+      "id": "nv-vega-disneymirror",
+      "name": "DisneyMirror",
+      "description": "vega movie and series provider (disneyMirror). Searches this source by title and extracts direct streams.",
+      "version": "2.11",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "disneyMirror",
+        "priority": 52
+      }
+    },
+    {
+      "id": "nv-vega-cncverse",
+      "name": "CNCVerse",
+      "description": "vega movie and series provider (cncverse). Searches this source by title and extracts direct streams.",
+      "version": "1.10",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "cncverse",
+        "priority": 53
+      }
+    },
+    {
+      "id": "nv-vega-autoembed",
+      "name": "MultiStream",
+      "description": "vega movie and series provider (autoEmbed). Searches this source by title and extracts direct streams.",
+      "version": "3.14",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "autoEmbed",
+        "priority": 54
+      }
+    },
+    {
+      "id": "nv-vega-eonmovies",
+      "name": "EonMovies",
+      "description": "vega movie and series provider (eonMovies). Searches this source by title and extracts direct streams.",
+      "version": "1.19",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "eonMovies",
+        "priority": 55
+      }
+    },
+    {
+      "id": "nv-vega-kickassanime",
+      "name": "KickAssAnime",
+      "description": "vega anime provider (kickAssAnime). Searches this source by title and extracts direct streams.",
+      "version": "1.9",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "anime",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "kickAssAnime",
+        "priority": 56
+      }
+    },
+    {
+      "id": "nv-vega-animesub",
+      "name": "AnimeSub+",
+      "description": "vega anime provider (animesub). Searches this source by title and extracts direct streams.",
+      "version": "2.1",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "anime",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "animesub",
+        "priority": 57
+      }
+    },
+    {
+      "id": "nv-vega-kartoons",
+      "name": "Kartoons",
+      "description": "vega anime provider (kartoons). Searches this source by title and extracts direct streams.",
+      "version": "1.12",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "anime",
+        "hindi",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "kartoons",
+        "priority": 58
+      }
+    },
+    {
+      "id": "nv-vega-kartoons2",
+      "name": "Kartoons2",
+      "description": "vega anime provider (kartoons2). Searches this source by title and extracts direct streams.",
+      "version": "1.03",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "anime",
+        "hindi",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "kartoons2",
+        "priority": 59
+      }
+    },
+    {
+      "id": "nv-vega-rareanimes",
+      "name": "Rareanimes",
+      "description": "vega anime provider (rareanimes). Searches this source by title and extracts direct streams.",
+      "version": "1.3",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "anime",
+        "hindi",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "rareanimes",
+        "priority": 60
+      }
+    },
+    {
+      "id": "nv-vega-anidream",
+      "name": "AniDream",
+      "description": "vega anime provider (aniDream). Searches this source by title and extracts direct streams.",
+      "version": "1.10",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "anime",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "aniDream",
+        "priority": 61
+      }
+    },
+    {
+      "id": "nv-vega-piratexplay",
+      "name": "PirateXPlay",
+      "description": "vega anime provider (piratexplay). Searches this source by title and extracts direct streams.",
+      "version": "1.1",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "anime",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "piratexplay",
+        "priority": 62
+      }
+    },
+    {
+      "id": "nv-vega-castle",
+      "name": "Castle TV",
+      "description": "vega movie and series provider (castle). Searches this source by title and extracts direct streams.",
+      "version": "1.3",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "castle",
+        "priority": 63
+      }
+    },
+    {
+      "id": "nv-vega-1flex",
+      "name": "1Flex",
+      "description": "vega movie and series provider (1flex). Searches this source by title and extracts direct streams.",
+      "version": "1.1.4",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "1flex",
+        "priority": 64
+      }
+    },
+    {
+      "id": "nv-vega-extraflix",
+      "name": "ExtraFlix",
+      "description": "vega movie and series provider (extraflix). Searches this source by title and extracts direct streams.",
+      "version": "1.2",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "extraflix",
+        "priority": 65
+      }
+    },
+    {
+      "id": "nv-vega-hdplay4u",
+      "name": "HDPlay4u",
+      "description": "vega movie and series provider (hdplay4u). Searches this source by title and extracts direct streams.",
+      "version": "1.3",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "hdplay4u",
+        "priority": 66
+      }
+    },
+    {
+      "id": "nv-vega-movielinkdb",
+      "name": "MovieLinkBD",
+      "description": "vega movie and series provider (movielinkdb). Searches this source by title and extracts direct streams.",
+      "version": "1.05",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "movielinkdb",
+        "priority": 67
+      }
+    },
+    {
+      "id": "nv-vega-mxplayer",
+      "name": "MX Player",
+      "description": "vega movie and series provider (mxplayer). Searches this source by title and extracts direct streams.",
+      "version": "1.5",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "mxplayer",
+        "priority": 68
+      }
+    },
+    {
+      "id": "nv-vega-joya9tv",
+      "name": "Joya9tv",
+      "description": "vega movie and series provider (Joya9tv). Searches this source by title and extracts direct streams.",
+      "version": "1.20",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Hindi",
+      "tags": [
+        "hindi",
+        "movies",
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "Joya9tv",
+        "priority": 69
+      }
+    },
+    {
+      "id": "nv-vega-dramacool",
+      "name": "DramaCool",
+      "description": "vega movie and series provider (dramacool). Searches this source by title and extracts direct streams.",
+      "version": "1.5",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "dramacool",
+        "priority": 70
+      }
+    },
+    {
+      "id": "nv-vega-kisskh",
+      "name": "KissKh",
+      "description": "vega movie and series provider (kissKh). Searches this source by title and extracts direct streams.",
+      "version": "1.7",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "series",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "kissKh",
+        "priority": 71
+      }
+    },
+    {
+      "id": "nv-vega-internetarchive",
+      "name": "Internet Archive",
+      "description": "vega movie and series provider (internetArchive). Searches this source by title and extracts direct streams.",
+      "version": "1.2",
+      "versionCode": 1,
+      "apiVersion": 1,
+      "authors": [
+        "Zenda-Cross"
+      ],
+      "language": "Multi",
+      "tags": [
+        "movies",
+        "vega"
+      ],
+      "status": 1,
+      "updatedAt": "2026-12-31",
+      "homepage": "https://github.com/Zenda-Cross/vega-providers",
+      "installedByDefault": false,
+      "engine": {
+        "type": "vega",
+        "endpoint": "https://raw.githubusercontent.com/Zenda-Cross/vega-providers/refs/heads/main",
+        "value": "internetArchive",
+        "priority": 72
+      }
     }
   ]
 }

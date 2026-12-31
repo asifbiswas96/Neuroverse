@@ -110,6 +110,9 @@ import com.neuroverse.app.presentation.details.DetailsScreen
 import com.neuroverse.app.presentation.downloads.DownloadsScreen
 import com.neuroverse.app.presentation.home.HomeScreen
 import com.neuroverse.app.presentation.library.LibraryScreen
+import com.neuroverse.app.presentation.livetv.LiveTvPlayerScreen
+import com.neuroverse.app.presentation.livetv.LiveTvScreen
+import com.neuroverse.app.data.livetv.LiveTvRepository
 import com.neuroverse.app.presentation.lists.CustomListScreen
 import com.neuroverse.app.presentation.marketplace.MarketplaceScreen
 import com.neuroverse.app.presentation.marketplace.SourcesPage
@@ -157,6 +160,11 @@ sealed class Screen(
     data object Downloads : Screen("downloads", "Downloads", R.string.nav_downloads, Icons.Default.Download)
     data object History : Screen("history", "History", R.string.nav_history, Icons.Default.History)
     data object Update : Screen("update")
+    data object LiveTv : Screen("live_tv")
+    data object LiveTvPlayer : Screen("live_tv/play/{payload}") {
+        fun createRoute(channel: com.neuroverse.app.data.livetv.LiveChannel) =
+            "live_tv/play/${LiveTvRepository.encodeChannel(channel)}"
+    }
     data object Settings : Screen("settings")
     data object VideoShaders : Screen("video_shaders")
     data object Marketplace : Screen("marketplace?page={page}") {
@@ -214,6 +222,7 @@ fun AppNavigation(
     val currentTab = DockTab.of(currentDestination?.route)
     val isCompact = windowSizeClass == WindowWidthSizeClass.Compact
     val isOnPlayer = currentDestination?.route?.startsWith("player/") == true
+    val isOnLivePlayer = currentDestination?.route?.startsWith("live_tv/play") == true
     val miniPlayerViewModel: MiniPlayerViewModel = hiltViewModel()
     val nowPlaying by miniPlayerViewModel.session.nowPlaying.collectAsState()
     val pendingPlayback by miniPlayerViewModel.handoff.pending.collectAsState()
@@ -327,7 +336,7 @@ fun AppNavigation(
     var lastTab by rememberSaveable { mutableStateOf(DockTab.HOME) }
     LaunchedEffect(currentTab) { currentTab?.let { lastTab = it } }
     // Tablets keep the rail on every screen but the player; phones only show the toolbar on tabs.
-    val showRail = !isCompact && !isOnPlayer
+    val showRail = !isCompact && !isOnPlayer && !isOnLivePlayer
     // "Remove animations" kills screen transitions as well as in-screen motion.
     val animatedNav = !com.neuroverse.app.presentation.components.ExpressiveMotion.reducedMotion()
     // Set when the mini player opens the player, so it rises out of the card instead of fading in.
@@ -444,9 +453,26 @@ fun AppNavigation(
                             navController.navigate(Screen.Details.createRoute(mediaType, id))
                         },
                         onSettingsClick = { navController.navigate(Screen.Settings.route) },
+                        onOpenLiveTv = { navController.navigate(Screen.LiveTv.route) },
                         profile = activeProfile,
                         onSwitchProfile = { showProfilePicker = true }
                     )
+                }
+
+                screen(Screen.LiveTv.route) {
+                    LiveTvScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenChannel = { channel ->
+                            navController.navigate(Screen.LiveTvPlayer.createRoute(channel))
+                        }
+                    )
+                }
+
+                screen(
+                    route = Screen.LiveTvPlayer.route,
+                    arguments = listOf(navArgument("payload") { type = NavType.StringType })
+                ) {
+                    LiveTvPlayerScreen(onBack = { navController.popBackStack() })
                 }
 
                 screen(Screen.Search.route) { backStackEntry ->
@@ -747,7 +773,7 @@ fun AppNavigation(
 
             val onDownloads = currentDestination?.route == Screen.Downloads.route
             androidx.compose.animation.AnimatedVisibility(
-                visible = !isOnline && !isOnPlayer,
+                visible = !isOnline && !isOnPlayer && !isOnLivePlayer,
                 enter = slideInVertically { -it } + fadeIn(),
                 exit = slideOutVertically { -it } + fadeOut(),
                 modifier = Modifier
@@ -800,7 +826,7 @@ fun AppNavigation(
             // The dock makes room for the video as soon as it sets off, but may only take it once it is
             // there. A player that leaves without a flight keeps the video until it is gone.
             val videoReady = !playerOnScreen || flight.landed
-            val showPlayer = (flight.active || (!isOnPlayer && videoReady)) && (nowPlaying != null || pendingPlayback != null)
+            val showPlayer = (flight.active || (!isOnPlayer && !isOnLivePlayer && videoReady)) && (nowPlaying != null || pendingPlayback != null)
             val dockTabs = showTabs && !dockedNavBar
             val dockBottom by animateDpAsState(
                 targetValue = if (showTabs && dockedNavBar) dockedHeight + 8.dp else safeBottom + 12.dp,
@@ -815,7 +841,7 @@ fun AppNavigation(
             var playingArtwork by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(playingItem) { playingItem?.let { playingArtwork = it.posterPath ?: it.backdropPath } }
             androidx.compose.animation.AnimatedVisibility(
-                visible = (!isOnPlayer || flight.active) && (dockTabs || showPlayer),
+                visible = ((!isOnPlayer && !isOnLivePlayer) || flight.active) && (dockTabs || showPlayer),
                 // With a flight, RisingDock moves it.
                 enter = if (flight.active) EnterTransition.None else slideInVertically(dockSlide) { it } + fadeIn(dockFade),
                 exit = if (flight.liftsDock) ExitTransition.None else slideOutVertically(dockSlide) { it } + fadeOut(dockFade),
@@ -912,7 +938,7 @@ fun AppNavigation(
     }
 
     // Once for everyone, over everything, but not over a video that a link or the widget opened.
-    WelcomeScreen(waiting = showLaunchPicker || isOnPlayer)
+    WelcomeScreen(waiting = showLaunchPicker || isOnPlayer || isOnLivePlayer)
 }
 
 /** A page of the app. It hands its own enter and exit down, for posters that travel between pages. */

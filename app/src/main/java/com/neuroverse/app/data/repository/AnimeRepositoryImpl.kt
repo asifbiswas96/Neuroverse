@@ -77,13 +77,10 @@ class AnimeRepositoryImpl @Inject constructor(
 
     /** A list saved by an older version, until the first successful load replaces it. */
     /**
-     * Anime titles show only when the HindiAnime catalog carries them; everything else is left
-     * as it is. Without the catalog (not fetched or stored yet) nothing is hidden.
+     * Anime is served by the vega providers now, so the HindiAnime catalog no longer
+     * decides what is visible: every TMDB anime title stays listed.
      */
-    private suspend fun List<AnimeDto>.availableAnime(): List<AnimeDto> {
-        val matcher = hindiAnime.matcher() ?: return this
-        return filter { item -> !item.isAnimeItem() || matcher.match(item.name, item.isMovie) != null }
-    }
+    private suspend fun List<AnimeDto>.availableAnime(): List<AnimeDto> = this
 
     private fun readLegacyCatalog(key: String): CachedCatalog? = runCatching {
         sharedPreferences.getString(key, null)?.let { json.decodeFromString<CachedCatalog>(it) }
@@ -325,20 +322,10 @@ class AnimeRepositoryImpl @Inject constructor(
     }
 
     /**
-     * "More like this": on an anime page only titles the HindiAnime catalog carries; on other
-     * pages only anime titles outside the catalog are dropped.
+     * "More like this" is unfiltered now: anime titles come from the vega providers too,
+     * not only from the HindiAnime catalog.
      */
-    private suspend fun AnimeDetailsDto.withAvailableRecommendations(): AnimeDetailsDto {
-        val recommendations = recommendations ?: return this
-        val matcher = hindiAnime.matcher() ?: return this
-        val filtered = if (isAnimeTitle()) {
-            recommendations.results.filter { matcher.match(it.name, it.isMovie) != null }
-        } else {
-            recommendations.results.filter { item -> !item.isAnimeItem() || matcher.match(item.name, item.isMovie) != null }
-        }
-        if (filtered.size == recommendations.results.size) return this
-        return copy(recommendations = recommendations.copy(results = filtered))
-    }
+    private suspend fun AnimeDetailsDto.withAvailableRecommendations(): AnimeDetailsDto = this
 
     override suspend fun getSeasonDetails(animeId: Int, seasonNumber: Int, fresh: Boolean): Result<SeasonDetailsDto> = runCatching {
         (if (fresh) freshApi else api).getSeasonDetails(id = animeId, seasonNumber = seasonNumber)

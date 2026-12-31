@@ -166,7 +166,7 @@
     <string name="details_all_seasons">All seasons</string>
     <string name="details_movie">Movie</string>
     <string name="details_minutes_left">%1$d min left</string>
-    <string name="details_failed_devices">%1$s doesn\'t work on this device. Going back to %2$s.</string>
+    <string name="details_failed_devices">%1$s isn\'t responding right now. Back to %2$s.</string>
     <string name="details_failed_trying_next">That one didn\'t play. Trying %2$s instead of %1$s.</string>
     <string name="details_failed_searching_backup">%1$s didn\'t play. Looking for another one…</string>
     <string name="details_could_not_load_person">This page didn\'t load</string>
@@ -1753,4 +1753,10 @@
         <item quantity="one">%d change</item>
         <item quantity="other">%d changes</item>
     </plurals>
+    <string name="cd_live_tv">Live TV</string>
+    <string name="live_tv_title">Live TV</string>
+    <string name="live_tv_search">Search channels</string>
+    <string name="live_tv_load_more">Load more channels</string>
+    <string name="live_tv_empty">No channels found</string>
+    <string name="live_tv_error">Could not load channels</string>
 </resources>

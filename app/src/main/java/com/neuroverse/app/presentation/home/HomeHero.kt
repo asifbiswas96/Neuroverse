@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Info
@@ -279,6 +281,7 @@ internal fun HomeTopBar(
     onSettingsClick: () -> Unit,
     onSwitchProfile: () -> Unit,
     onKidsTap: () -> Unit,
+    onOpenLiveTv: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -295,6 +298,30 @@ internal fun HomeTopBar(
             color = Color.White,
             modifier = Modifier.weight(1f)
         )
+        // Live TV: a small pill beside Settings so channels are one tap from Home.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(end = 6.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.Black.copy(alpha = 0.22f))
+                .clickable(onClick = onOpenLiveTv)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.LiveTv,
+                contentDescription = stringResource(R.string.cd_live_tv),
+                tint = Color.White,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(R.string.live_tv_title),
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
         // A kids profile keeps Settings out of reach; leaving takes a hold on the avatar.
         if (profile?.isKids != true) {
             IconButton(

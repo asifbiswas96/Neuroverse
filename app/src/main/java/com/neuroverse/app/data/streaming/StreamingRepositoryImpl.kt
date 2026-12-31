@@ -80,10 +80,17 @@ class StreamingRepositoryImpl @Inject constructor(
     ): Flow<ServerResolution> = channelFlow {
         val installedProviders = withContext(Dispatchers.IO) {
             val active = providerRegistry.activeProviders()
-            val animeProviders = active.filter { it.engineType == ExtensionEngineType.HINDIANIME }
-            when {
-                identity.isAnime -> animeProviders.ifEmpty { active }
-                else -> active.filterNot { it.engineType == ExtensionEngineType.HINDIANIME }
+            // vega providers serve every kind of title now; when none are installed, keep
+            // the earlier split (anime only from HindiAnime, everything else from the rest).
+            val vegaProviders = active.filter { it.engineType == ExtensionEngineType.VEGA }
+            if (vegaProviders.isNotEmpty()) {
+                vegaProviders
+            } else {
+                val animeProviders = active.filter { it.engineType == ExtensionEngineType.HINDIANIME }
+                when {
+                    identity.isAnime -> animeProviders.ifEmpty { active }
+                    else -> active.filterNot { it.engineType == ExtensionEngineType.HINDIANIME }
+                }
             }
         }
         val providerPriorities = installedProviders.associate { it.id to it.priority }
